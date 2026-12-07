@@ -106,11 +106,16 @@ h3{font:700 19px/1.2 var(--fd);margin:0}
 .bar i{display:block;height:100%;background:var(--lime);border-radius:4px;transition:width .4s}
 .barlab{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:rgba(255,255,255,.78)}
 .trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:16px 0 0}
-.trio>div{background:rgba(255,255,255,.12);border-radius:20px;padding:10px 10px 12px;min-width:0}
-.trio .ti{width:34px;height:34px;border-radius:11px;margin-bottom:8px}
+.trio>div{background:rgba(255,255,255,.12);border-radius:20px;padding:10px 10px 12px;min-width:0;text-align:center}   /* kutuların içi ortalı */
+.trio .ti{width:34px;height:34px;border-radius:11px;margin:0 auto 8px}
 .trio .ti svg{width:17px;height:17px}
 .trio dt{font-size:12px;color:rgba(255,255,255,.72)}
 .trio dd{margin:2px 0 0;font:600 16px/1.2 var(--fd);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* Giderler'in üst bölümü: Toplam gider ve Kalan ödeme yan yana iki kutu */
+.trio.duo{grid-template-columns:repeat(2,minmax(0,1fr))}
+.duo>div{padding:12px 14px 14px}
+.duo dt{font-size:13px}
+.duo dd{font-size:22px;letter-spacing:-.01em}
 .pad{padding:26px max(4vw,16px) 4px;max-width:720px;margin:0 auto}
 .pad.ag{padding-top:20px}
 .head2{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:8px;flex-wrap:wrap}
@@ -350,13 +355,13 @@ const KAT_IK = {
 };
 /* Üst bölüm kutularının simgeleri */
 const UST_IK = { gelir: '<path d="M17 7 7 17"/><path d="M15 17H7V9"/>', gider: '<path d="M7 17 17 7"/><path d="M9 7h8v8"/>', yat: KAT_IK["Yatırım / Birikim"],
-  kalan: '<path d="M4.5 8V7a2.5 2.5 0 0 1 2.5-2.5h10V8"/><rect x="3.5" y="8" width="17" height="11.5" rx="2.5"/><path d="M16 13.75h.01"/>' };
+  kalan: '<path d="M4.5 8V7a2.5 2.5 0 0 1 2.5-2.5h10V8"/><rect x="3.5" y="8" width="17" height="11.5" rx="2.5"/><path d="M16 13.75h.01"/>', bekle: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>' };
 const ustIkon = k => '<span class="ti" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">'+UST_IK[k]+'</svg></span>';
 const katIkon = k =>'<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="'+(KAT_IK[k] ? 1.9 : 3.2)+'" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(KAT_IK[k] || '<path d="M6 12h.01M12 12h.01M18 12h.01"/>')+'</svg>';
 
 /* Kayıtlar yalnızca bu cihazda tutulur. Şifre ayrı bir anahtarda durur ve yedeğe girmez. */
 const ANAHTAR = "butcem-veri", K_YEDEK = "butcem-son-yedek", K_YEDEKSIZ = "butcem-yedeksiz", K_GORUNUM = "butcem-gorunum", K_SIFRE = "butcem-sifre";
-const SURUM = "8 Aralık 2026 (29)";   /* her değişiklikte güncelle: telefondaki kopyanın güncel olup olmadığı Ayarlar › Hakkında'da görünür */
+const SURUM = "8 Aralık 2026 (32)";   /* her değişiklikte güncelle: telefondaki kopyanın güncel olup olmadığı Ayarlar › Hakkında'da görünür */
 const oku = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
 const koy = (k, v) => { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} };
 
@@ -528,7 +533,7 @@ const taksitSatir = t => satirBasit("taksitp", t, [gunVar(t) ? String(t.gun) : "
 const yatSatir = y => satirBasit("yatirim", y, y.tarih ? [String(+y.tarih.slice(8,10)), KISA[+y.tarih.slice(5,7)-1]+" "+y.tarih.slice(2,4)] : ["–",""], [y.tur, y.nerede].filter(Boolean).join(" · ") || "Tarihsiz", null, "");
 const bars = (list, ik) => { const max = Math.max(1, ...list.map(x => x[1])); return '<ul class="bars">'+list.map(([n,v]) => '<li><span'+(ik ? ' class="kn"><i class="kik k">'+katIkon(n)+'</i>' : '>')+esc(n)+'</span><b>'+tl(v)+'</b><span class="iz"><span style="width:'+Math.max(2, v/max*100).toFixed(1)+'%"></span></span></li>').join("")+'</ul>'; };
 
-/* Üst bölüm sekmeye göre: Gelir'de toplam gelir, Giderler'de toplam gider,
+/* Üst bölüm sekmeye göre: Gelir'de toplam gelir, Giderler'de toplam gider ve kalan ödeme,
    Özet'te ödenen/bekleyen çubuğu ve üç rakam, Yatırım'da yatırım yapabileceğin tutar. */
 function ust(c) {
   const ay = '<div class="mrow">'
@@ -542,9 +547,11 @@ function ust(c) {
       + '<div class="barlab"><span>Ödenen '+tl(c.odenen)+'</span><span>Bekleyen '+tl(c.bekleyen)+'</span></div>'
       + '<dl class="trio"><div><dt>'+ustIkon("gelir")+(c.nakitGelir ? "Hesaba ve nakit" : "Hesaba gelen")+'</dt><dd>'+tl(c.gelen)+'</dd></div><div><dt>'+ustIkon("gider")+'Ödenen</dt><dd>'+tl(c.odenen)+'</dd></div><div><dt>'+ustIkon("kalan")+'Kalan</dt><dd>'+tl(c.kalan)+'</dd></div></dl></div>';
   }
+  /* Kalan ödeme: bu ay hesaptan daha çıkacak para (Özet'teki Bekleyen ile aynı) */
+  if (V.tab === "gider")
+    return '<div class="wrap">'+ay+'<dl class="trio duo"><div><dt>'+ustIkon("gider")+'Toplam gider</dt><dd>'+tl(c.toplamGider)+'</dd></div><div><dt>'+ustIkon("bekle")+'Kalan ödeme</dt><dd>'+tl(c.bekleyen)+'</dd></div></dl></div>';
   let lab, val, cls = "", ik = "yat";
   if (V.tab === "gelir") { lab = "Toplam gelir"; val = tl(c.toplamGelir); ik = "gelir"; }
-  else if (V.tab === "gider") { lab = "Toplam gider"; val = tl(c.toplamGider); ik = "gider"; }
   else if (c.yapabilir >= 0) { lab = "Toplam yatırıma kalan"; val = tl(c.yapabilir); }
   else { lab = "Bu ay açık veriyorsun"; val = tl(-c.yapabilir); cls = " neg"; }
   return '<div class="wrap">'+ay+'<div class="fig'+cls+'">'+ustIkon(ik)+'<div class="ht"><span>'+lab+'</span><strong>'+val+'</strong></div></div></div>';
