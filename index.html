@@ -50,6 +50,9 @@
 html,body{margin:0}
 /* Uygulama gibi davransın: iki parmakla/çift dokunuşla büyütme ve sayfanın esneyip kayması yok. */
 html{touch-action:manipulation;touch-action:pan-x pan-y;overscroll-behavior:none;-webkit-text-size-adjust:100%}
+/* Sayfa ekrana sığıyorsa sağdaki kaydırma çizgisi görünmesin */
+html.sigar{scrollbar-width:none}
+html.sigar::-webkit-scrollbar,html.sigar body::-webkit-scrollbar{display:none;width:0;height:0}
 /* min-height: ana ekrana eklenen uygulamada sayfa ekrandan kısa kalınca iPhone alt çubuğu üst şerit kadar yukarıda bırakıyor;
    sayfa her zaman ekrandan biraz uzun olsun ki alt çubuk her sekmede en altta dursun. */
 body{min-height:calc(100vh + env(safe-area-inset-top));background:var(--bg);color:var(--ink);font:16px/1.5 var(--f);overflow-x:clip;padding-bottom:calc(84px + env(safe-area-inset-bottom));overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -60,12 +63,12 @@ button{cursor:pointer}
 :focus-visible{outline:2px solid var(--coral);outline-offset:2px}
 h2{font:700 20px/1.2 var(--fd);letter-spacing:-.01em;margin:0;text-wrap:balance}
 h3{font:700 19px/1.2 var(--fd);margin:0}
-#top{background:radial-gradient(120% 120% at 100% 0%,var(--g2) 0%,var(--g) 60%);color:#fff;padding:calc(env(safe-area-inset-top) + 10px) max(4vw,16px) 26px;border-radius:0 0 40px 40px}
+#top{position:sticky;top:0;z-index:4;background:radial-gradient(120% 120% at 100% 0%,var(--g2) 0%,var(--g) 60%);color:#fff;padding:calc(env(safe-area-inset-top) + 10px) max(4vw,16px) 26px;border-radius:0 0 40px 40px}
 .wrap{max-width:720px;margin:0 auto}
 .mrow{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .ib{width:44px;height:44px;border-radius:22px;border:0;background:rgba(255,255,255,.1);color:#fff;display:grid;place-items:center;flex:none}
 .ib.yok{visibility:hidden}
-.mname{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}
+.mname{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;min-height:52px}   /* "Bu aya dön" çıkınca bölme büyümesin: yeri hep ayrılı */
 .mname b{font:700 20px/1.1 var(--fd)}
 .today{border:0;background:var(--lime);color:var(--g);font-size:13px;font-weight:700;padding:3px 10px;border-radius:99px;min-height:26px}
 .fig{margin-top:14px}
@@ -74,8 +77,8 @@ h3{font:700 19px/1.2 var(--fd);margin:0}
 .fig.neg strong{color:var(--coral)}
 /* Özet'in üst bölümü: ödenen/bekleyen çubuğu ve üç rakam */
 .bar{height:8px;border-radius:4px;background:rgba(255,255,255,.16);margin:18px 0 6px;overflow:hidden}
-.itibar{margin:16px 0 0;color:var(--lime);font-size:15px;font-weight:600}
-.itibar+.trio{margin-top:8px}
+.itibar{margin:14px 0 0;color:var(--lime);font-size:15px;font-weight:600}
+.itibar+.bar{margin-top:10px}
 .bar i{display:block;height:100%;background:var(--lime);border-radius:4px;transition:width .4s}
 .barlab{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:rgba(255,255,255,.78)}
 .trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0 0;border-top:1px solid rgba(255,255,255,.18);padding-top:12px}
@@ -281,7 +284,7 @@ const IK = {
 
 /* Kayıtlar yalnızca bu cihazda tutulur. Şifre ayrı bir anahtarda durur ve yedeğe girmez. */
 const ANAHTAR = "butcem-veri", K_YEDEK = "butcem-son-yedek", K_YEDEKSIZ = "butcem-yedeksiz", K_GORUNUM = "butcem-gorunum", K_SIFRE = "butcem-sifre";
-const SURUM = "7 Aralık 2026 (8)";   /* her değişiklikte güncelle: telefondaki kopyanın güncel olup olmadığı Ayarlar › Hakkında'da görünür */
+const SURUM = "7 Aralık 2026 (11)";   /* her değişiklikte güncelle: telefondaki kopyanın güncel olup olmadığı Ayarlar › Hakkında'da görünür */
 const oku = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
 const koy = (k, v) => { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} };
 
@@ -436,10 +439,9 @@ function ust(c) {
     + '<button class="ib" data-act="ay" data-n="1" aria-label="Sonraki ay">'+IK.ileri+'</button></div>';
   if (V.tab === "ozet") {
     const top = c.odenen + c.bekleyen, pct = top > 0 ? Math.round(c.odenen / top * 100) : 0;
-    return '<div class="wrap">'+ay
+    return '<div class="wrap">'+ay+'<p class="itibar">'+itibar(c.k)+'</p>'
       + '<div class="bar" role="img" aria-label="Hesaptan çıkacak paranın yüzde '+pct+' ödendi"><i style="width:'+pct+'%"></i></div>'
       + '<div class="barlab"><span>Ödenen '+tl(c.odenen)+'</span><span>Bekleyen '+tl(c.bekleyen)+'</span></div>'
-      + '<p class="itibar">'+itibar(c.k)+'</p>'
       + '<dl class="trio"><div><dt>'+(c.nakitGelir ? "Hesaba ve nakit" : "Hesaba gelen")+'</dt><dd>'+tl(c.gelen)+'</dd></div><div><dt>Ödenen</dt><dd>'+tl(c.odenen)+'</dd></div><div><dt>Kalan</dt><dd>'+tl(c.kalan)+'</dd></div></dl></div>';
   }
   let lab, val, cls = "";
@@ -591,7 +593,7 @@ function ciz() {
   $("#nav").hidden = !hazir;
   if (!hazir) {
     $("#top").className = ""; $("#top").innerHTML = '<div class="wrap"><div class="mrow"><span></span><div class="mname"><b>Bütçem</b></div><span></span></div></div>';
-    $("#main").innerHTML = durumHTML(); return;
+    $("#main").innerHTML = durumHTML(); cizgiAyarla(); return;
   }
   if (V.tab === "ayarlar") { $("#top").className = ""; $("#top").innerHTML = ayarUst(); $("#main").innerHTML = ayarlar(); }
   else {
@@ -601,7 +603,7 @@ function ciz() {
     $("#main").innerHTML = V.tab === "gider" ? giderler(c) : V.tab === "gelir" ? gelir(c) : V.tab === "yatirim" ? yatirim(c) : ozet(c);
   }
   for (const b of document.querySelectorAll("#nav button")) b.setAttribute("aria-current", b.dataset.v === V.tab ? "page" : "false");
-  if (window.scrollY && !kaydirGerek()) window.scrollTo(0, 0);   /* sayfa kısaldıysa kaymış halde kalmasın */
+  if (!cizgiAyarla() && window.scrollY) window.scrollTo(0, 0);   /* sayfa kısaldıysa kaymış halde kalmasın, çizgi de görünmesin */
 }
 
 const alan = (lab, ic) => '<label class="f"><span>'+lab+'</span>'+ic+'</label>';
@@ -974,7 +976,7 @@ document.addEventListener("click", e => {
   if (a === "ac") {
     const k = b.dataset.k, id = b.dataset.id;
     if (k === "kart") return sheetAc(kartBilgi(hesap(V.ay), id.slice(6)));   /* "_kart_" + kartın kimliği */
-    if (k === "taksit") { V.tab = "gider"; gorunumYaz(); sheetKapa(); ciz(); const t = document.getElementById("taksit"); if (t) t.scrollIntoView(); return; }
+    if (k === "taksit") { V.tab = "gider"; gorunumYaz(); sheetKapa(); ciz(); const t = document.getElementById("taksit"); if (t) window.scrollTo(0, t.getBoundingClientRect().top + window.scrollY - $("#top").offsetHeight); return; }   /* sabit üst bölmenin altında kalmasın */
     const x = (liste(k) || []).find(o => o.id === id); if (x) sheetAc(form(k, x));
     return;
   }
@@ -1013,15 +1015,18 @@ const kaydirGerek = () => {
   const alt = parseFloat(getComputedStyle(document.body).paddingBottom) || 0;
   return $("#main").getBoundingClientRect().bottom + window.scrollY + alt > window.innerHeight + 1;
 };
+/* Sığan sayfada sağdaki kaydırma çizgisi de gizlenir; yoksa sayfa kayabilir sanılıyor. Kaydırma gerekiyorsa true döner. */
+const cizgiAyarla = () => { const k = kaydirGerek(); document.documentElement.classList.toggle("sigar", !k); return k; };
+window.addEventListener("resize", cizgiAyarla);
 let kayabilir = true;
-document.addEventListener("touchstart", () => { kayabilir = kaydirGerek(); }, { passive: true });
+document.addEventListener("touchstart", () => { kayabilir = cizgiAyarla(); }, { passive: true });
 document.addEventListener("touchmove", e => {
   if (e.touches && e.touches.length > 1) return e.preventDefault();
   const t = e.target;
   if (!kayabilir && !(t && t.closest && t.closest("#sheetWrap, #kilit"))) e.preventDefault();
 }, { passive: false });
 /* "Diğer aylardaki …" kartı kapanınca sayfa ekrana sığarsa en üste dönsün. */
-document.addEventListener("toggle", () => { if (!kaydirGerek() && window.scrollY) window.scrollTo(0, 0); }, true);
+document.addEventListener("toggle", () => { if (!cizgiAyarla() && window.scrollY) window.scrollTo(0, 0); }, true);
 $("#dosya").addEventListener("change", e => { const f = e.target.files && e.target.files[0]; if (f) dosyaOku(f); });
 
 /* Uygulama arka planda açık kalıp gün değişirse tarihleri yenile; 1 dakikadan uzun arka planda kaldıysa şifre sor. */
