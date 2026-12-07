@@ -92,19 +92,29 @@ h3{font:700 19px/1.2 var(--fd);margin:0}
 .yil button,.aylar12 button{transition:transform .35s cubic-bezier(.34,1.56,.64,1),background-color .2s}
 .yil button:active,.aylar12 button:active{transform:scale(.92);transition:transform .08s ease-out}
 .today{border:0;background:var(--lime);color:var(--g);font-size:13px;font-weight:700;padding:3px 10px;border-radius:99px;min-height:26px}
-.fig{margin-top:14px;text-align:center}
-.fig span{display:block;color:var(--lime);font-size:15px}
-.fig strong{display:block;font:700 32px/1.1 var(--fd);letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap}
+/* Üst bölümde açık tonlu kutu: solda simge karesi, ortada yazı ve rakam, sağda ince yüzde halkası (hepsi aynı orta çizgide) */
+.fig{margin-top:16px;display:flex;align-items:center;gap:14px;padding:19px 16px;border-radius:24px;background:rgba(255,255,255,.12)}
+.fig .ht{flex:1;min-width:0}
+.fig .ht span{display:block;color:var(--lime);font-size:14px}
+.fig strong{display:block;font:700 29px/1.1 var(--fd);letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .fig.neg strong{color:var(--coral)}
+.ti{flex:none;display:grid;place-items:center;width:46px;height:46px;border-radius:15px;background:rgba(255,255,255,.14);color:var(--lime)}
+.hal{position:relative;flex:none;width:48px;height:48px;display:grid;place-items:center}
+.hal svg{position:absolute;inset:0}
+.hal b{font:500 13px/1 var(--fd);font-variant-numeric:tabular-nums;color:rgba(255,255,255,.88)}
+.hal small{position:absolute;top:calc(100% + 3px);left:50%;transform:translateX(-50%);font-size:11px;line-height:1;white-space:nowrap;color:rgba(255,255,255,.6)}
 /* Özet'in üst bölümü: ödenen/bekleyen çubuğu ve üç rakam */
 .bar{height:8px;border-radius:4px;background:rgba(255,255,255,.16);margin:18px 0 6px;overflow:hidden}
 .itibar{margin:14px 0 0;color:var(--lime);font-size:15px;font-weight:600;text-align:center}
 .itibar+.bar{margin-top:10px}
 .bar i{display:block;height:100%;background:var(--lime);border-radius:4px;transition:width .4s}
 .barlab{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:rgba(255,255,255,.78)}
-.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0 0;border-top:1px solid rgba(255,255,255,.18);padding-top:12px}
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:16px 0 0}
+.trio>div{background:rgba(255,255,255,.12);border-radius:20px;padding:10px 10px 12px;min-width:0}
+.trio .ti{width:34px;height:34px;border-radius:11px;margin-bottom:8px}
+.trio .ti svg{width:17px;height:17px}
 .trio dt{font-size:12px;color:rgba(255,255,255,.72)}
-.trio dd{margin:2px 0 0;font:600 17px/1.2 var(--fd);font-variant-numeric:tabular-nums;white-space:nowrap}
+.trio dd{margin:2px 0 0;font:600 16px/1.2 var(--fd);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pad{padding:26px max(4vw,16px) 4px;max-width:720px;margin:0 auto}
 .pad.ag{padding-top:20px}
 .head2{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:8px;flex-wrap:wrap}
@@ -344,11 +354,22 @@ const KAT_IK = {
   "Taksit": '<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
   "_kart": '<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3 10h18"/><path d="M7 15h4"/>'
 };
-const katIkon = k => '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="'+(KAT_IK[k] ? 1.9 : 3.2)+'" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(KAT_IK[k] || '<path d="M6 12h.01M12 12h.01M18 12h.01"/>')+'</svg>';
+/* Üst bölüm kutularının simgeleri ve yüzde halkası (payda yoksa halka çıkmaz) */
+const UST_IK = { gelir: '<path d="M17 7 7 17"/><path d="M15 17H7V9"/>', gider: '<path d="M7 17 17 7"/><path d="M9 7h8v8"/>', yat: KAT_IK["Yatırım / Birikim"],
+  kalan: '<path d="M4.5 8V7a2.5 2.5 0 0 1 2.5-2.5h10V8"/><rect x="3.5" y="8" width="17" height="11.5" rx="2.5"/><path d="M16 13.75h.01"/>' };
+const ustIkon = k => '<span class="ti" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">'+UST_IK[k]+'</svg></span>';
+const halka = (pay, payda, yazi) => {
+  if (!(payda > 0)) return "";
+  const y = Math.min(100, Math.max(0, Math.round(pay / payda * 100))), cev = 2 * Math.PI * 22.5;
+  return '<div class="hal" role="img" aria-label="Yüzde '+y+' '+yazi+'"><svg viewBox="0 0 48 48" width="48" height="48" aria-hidden="true"><circle cx="24" cy="24" r="22.5" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="2.5"/>'
+    + (y ? '<circle cx="24" cy="24" r="22.5" fill="none" stroke="var(--lime)" stroke-opacity=".7" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="'+(cev * y / 100).toFixed(1)+' '+cev.toFixed(1)+'" transform="rotate(-90 24 24)"/>' : "")
+    + '</svg><b aria-hidden="true">%'+y+'</b><small aria-hidden="true">'+yazi+'</small></div>';
+};
+const katIkon = k =>'<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="'+(KAT_IK[k] ? 1.9 : 3.2)+'" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(KAT_IK[k] || '<path d="M6 12h.01M12 12h.01M18 12h.01"/>')+'</svg>';
 
 /* Kayıtlar yalnızca bu cihazda tutulur. Şifre ayrı bir anahtarda durur ve yedeğe girmez. */
 const ANAHTAR = "butcem-veri", K_YEDEK = "butcem-son-yedek", K_YEDEKSIZ = "butcem-yedeksiz", K_GORUNUM = "butcem-gorunum", K_SIFRE = "butcem-sifre";
-const SURUM = "7 Aralık 2026 (24)";   /* her değişiklikte güncelle: telefondaki kopyanın güncel olup olmadığı Ayarlar › Hakkında'da görünür */
+const SURUM = "7 Aralık 2026 (25)";   /* her değişiklikte güncelle: telefondaki kopyanın güncel olup olmadığı Ayarlar › Hakkında'da görünür */
 const oku = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
 const koy = (k, v) => { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} };
 
@@ -533,14 +554,16 @@ function ust(c) {
     return '<div class="wrap">'+ay+'<p class="itibar">'+itibar(c.k)+'</p>'
       + '<div class="bar" role="img" aria-label="Hesaptan çıkacak paranın yüzde '+pct+' ödendi"><i style="width:'+pct+'%"></i></div>'
       + '<div class="barlab"><span>Ödenen '+tl(c.odenen)+'</span><span>Bekleyen '+tl(c.bekleyen)+'</span></div>'
-      + '<dl class="trio"><div><dt>'+(c.nakitGelir ? "Hesaba ve nakit" : "Hesaba gelen")+'</dt><dd>'+tl(c.gelen)+'</dd></div><div><dt>Ödenen</dt><dd>'+tl(c.odenen)+'</dd></div><div><dt>Kalan</dt><dd>'+tl(c.kalan)+'</dd></div></dl></div>';
+      + '<dl class="trio"><div><dt>'+ustIkon("gelir")+(c.nakitGelir ? "Hesaba ve nakit" : "Hesaba gelen")+'</dt><dd>'+tl(c.gelen)+'</dd></div><div><dt>'+ustIkon("gider")+'Ödenen</dt><dd>'+tl(c.odenen)+'</dd></div><div><dt>'+ustIkon("kalan")+'Kalan</dt><dd>'+tl(c.kalan)+'</dd></div></dl></div>';
   }
-  let lab, val, cls = "";
-  if (V.tab === "gelir") { lab = "Toplam gelir"; val = tl(c.toplamGelir); }
-  else if (V.tab === "gider") { lab = "Toplam gider"; val = tl(c.toplamGider); }
-  else if (c.yapabilir >= 0) { lab = "Bu ay yatırım yapabileceğin"; val = tl(c.yapabilir); }
+  /* Halka: Gelir'de günü gelmiş gelir (günü yazılmayan ay sonunda gelmiş sayılır), Giderler'de tarihi geçen gider
+     (kart ödemesi satırı hariç; kartla yapılan harcamalar zaten tek tek sayılıyor), Yatırım'da bu ay eklenen yatırımın kalana oranı. */
+  let lab, val, cls = "", ik = "yat", hal = "";
+  if (V.tab === "gelir") { lab = "Toplam gelir"; val = tl(c.toplamGelir); ik = "gelir"; hal = halka(sum(c.gel.filter(g => vade(g, c.k) <= BUGUN).map(g => g.tutar)), c.toplamGelir, "geldi"); }
+  else if (V.tab === "gider") { const r = c.rows.filter(x => x.kind !== "kart"); lab = "Toplam gider"; val = tl(c.toplamGider); ik = "gider"; hal = halka(sum(r.filter(x => x.odendi).map(x => x.tutar)), sum(r.map(x => x.tutar)), "ödendi"); }
+  else if (c.yapabilir >= 0) { lab = "Toplam yatırıma kalan"; val = tl(c.yapabilir); hal = halka(c.ekstraTop, c.yapabilir, "yatırıldı"); }
   else { lab = "Bu ay açık veriyorsun"; val = tl(-c.yapabilir); cls = " neg"; }
-  return '<div class="wrap">'+ay+'<div class="fig'+cls+'"><span>'+lab+'</span><strong>'+val+'</strong></div></div>';
+  return '<div class="wrap">'+ay+'<div class="fig'+cls+'">'+ustIkon(ik)+'<div class="ht"><span>'+lab+'</span><strong>'+val+'</strong></div>'+hal+'</div></div>';
 }
 /* Kaydırınca en üstte kalan ince şerit: bu aydayken bugünün tarihi (gün değişince kendiliğinden yenilenir),
    başka bir aydayken o ayın adı. Ayarlar aya bağlı olmadığı için orada hep bugünün tarihi. */
