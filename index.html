@@ -149,6 +149,9 @@ h3{font:700 19px/1.2 var(--fd);margin:0}
 .calc li.tot{font:700 18px/1.3 var(--fd)}
 .calc li.tur{min-height:44px;padding:9px 0}   /* yatırım türleri: toplamın üstünde */
 .calc li.tik{padding:0}
+.calc li.tw{flex-wrap:wrap;row-gap:0}
+.kalan{flex-basis:100%;text-align:right;font:500 13px/1.3 var(--f);color:var(--mute)}
+.kalan.neg{color:var(--coralInk)}
 .turb{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;min-height:48px;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left}
 .turb .deg b{color:var(--ink);font-weight:600}
 /* Yatırım detayı penceresi */
@@ -320,7 +323,7 @@ const IK = {
 
 /* Kayıtlar yalnızca bu cihazda tutulur. Şifre ayrı bir anahtarda durur ve yedeğe girmez. */
 const ANAHTAR = "butcem-veri", K_YEDEK = "butcem-son-yedek", K_YEDEKSIZ = "butcem-yedeksiz", K_GORUNUM = "butcem-gorunum", K_SIFRE = "butcem-sifre";
-const SURUM = "7 Aralık 2026 (19)";   /* her değişiklikte güncelle: telefondaki kopyanın güncel olup olmadığı Ayarlar › Hakkında'da görünür */
+const SURUM = "7 Aralık 2026 (20)";   /* her değişiklikte güncelle: telefondaki kopyanın güncel olup olmadığı Ayarlar › Hakkında'da görünür */
 const oku = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
 const koy = (k, v) => { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} };
 
@@ -643,6 +646,15 @@ function yatHesapla(f) {
   } else { hs.className = "sonuc bos"; hs.textContent = "Tutarı ve yüzdeyi yazınca sonucu burada görürsün."; }
 }
 
+/* "Toplam yatırdığım"ın altındaki silik yazı: ne kadar daha yatırılabilir ya da ne kadar fazla yatırıldı.
+   Ay zaten açık veriyorsa ve yatırım eklenmediyse bir şey yazmaz (üstte "Açık veriyorsun" yazıyor). */
+const kalanYazi = c => {
+  const d = Math.round(c.dahaYatir), fazla = Math.min(Math.round(c.ekstraTop), -d);
+  if (d > 0) return '<small class="kalan">+'+tl(d)+' daha yatırabilirsin</small>';
+  if (d < 0 && fazla > 0) return '<small class="kalan neg">'+tl(fazla)+' fazla yatırdın</small>';
+  return "";
+};
+
 function yatirim(c) {
   const t = c.yapabilir, yil = +c.k.slice(0,4), Y = yilOzeti(yil);
   const duz = c.duzenli.map(x => satirBasit("gider", x, [gunVar(x) ? String(x.gun) : "Ay", gunVar(x) ? "her ay" : "boyu"], "Giderler'den · "+x.odeme, null, ""));
@@ -653,8 +665,7 @@ function yatirim(c) {
     /* Ayın yatırımları: önce türler, sonra toplam, en altta daha yatırabileceğin */
     + '<section class="pad" id="ayYat"><div class="head2"><h2>'+ayAd(c.k)+' yatırımlarım</h2></div>'
     + '<ul class="calc">'+turSatirlari(turlereGore(c.duzenli, c.ekstra))
-    + '<li class="tot"><span>Toplam yatırdığım</span><b>'+tl(c.yatirimaGiden)+'</b></li>'
-    + '<li class="'+(c.dahaYatir < 0 ? "negt" : "")+'"><span>Daha yatırabileceğin</span><b>'+tl(c.dahaYatir)+'</b></li></ul></section>'
+    + '<li class="tot tw"><span>Toplam yatırdığım</span><b>'+tl(c.yatirimaGiden)+'</b>'+kalanYazi(c)+'</li></ul></section>'
     /* Yatırımlar: o ayın listesi ve ekleme */
     + '<section class="pad" id="yatListe"><div class="head2"><h2>Yatırımlar</h2></div>'
     + '<ul class="list">'+(duz.join("") + c.ekstra.map(yatSatir).join("") || '<li class="empty">Bu ay yatırım yok.</li>')+'</ul>'
