@@ -73,9 +73,9 @@ h3{font:700 19px/1.2 var(--fd);margin:0}
 .fig strong{display:block;font:700 32px/1.1 var(--fd);letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap}
 .fig.neg strong{color:var(--coral)}
 /* Özet'in üst bölümü: ödenen/bekleyen çubuğu ve üç rakam */
-.itibar{margin:14px 0 0;color:var(--lime);font-size:15px;font-weight:600}
 .bar{height:8px;border-radius:4px;background:rgba(255,255,255,.16);margin:18px 0 6px;overflow:hidden}
-.itibar+.bar{margin-top:10px}
+.itibar{margin:16px 0 0;color:var(--lime);font-size:15px;font-weight:600}
+.itibar+.trio{margin-top:8px}
 .bar i{display:block;height:100%;background:var(--lime);border-radius:4px;transition:width .4s}
 .barlab{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:rgba(255,255,255,.78)}
 .trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0 0;border-top:1px solid rgba(255,255,255,.18);padding-top:12px}
@@ -281,7 +281,7 @@ const IK = {
 
 /* Kayıtlar yalnızca bu cihazda tutulur. Şifre ayrı bir anahtarda durur ve yedeğe girmez. */
 const ANAHTAR = "butcem-veri", K_YEDEK = "butcem-son-yedek", K_YEDEKSIZ = "butcem-yedeksiz", K_GORUNUM = "butcem-gorunum", K_SIFRE = "butcem-sifre";
-const SURUM = "7 Aralık 2026 (6)";   /* her değişiklikte güncelle: telefondaki kopyanın güncel olup olmadığı Ayarlar › Hakkında'da görünür */
+const SURUM = "7 Aralık 2026 (7)";   /* her değişiklikte güncelle: telefondaki kopyanın güncel olup olmadığı Ayarlar › Hakkında'da görünür */
 const oku = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
 const koy = (k, v) => { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} };
 
@@ -436,9 +436,10 @@ function ust(c) {
     + '<button class="ib" data-act="ay" data-n="1" aria-label="Sonraki ay">'+IK.ileri+'</button></div>';
   if (V.tab === "ozet") {
     const top = c.odenen + c.bekleyen, pct = top > 0 ? Math.round(c.odenen / top * 100) : 0;
-    return '<div class="wrap">'+ay+'<p class="itibar">'+itibar(c.k)+'</p>'
+    return '<div class="wrap">'+ay
       + '<div class="bar" role="img" aria-label="Hesaptan çıkacak paranın yüzde '+pct+' ödendi"><i style="width:'+pct+'%"></i></div>'
       + '<div class="barlab"><span>Ödenen '+tl(c.odenen)+'</span><span>Bekleyen '+tl(c.bekleyen)+'</span></div>'
+      + '<p class="itibar">'+itibar(c.k)+'</p>'
       + '<dl class="trio"><div><dt>'+(c.nakitGelir ? "Hesaba ve nakit" : "Hesaba gelen")+'</dt><dd>'+tl(c.gelen)+'</dd></div><div><dt>Ödenen</dt><dd>'+tl(c.odenen)+'</dd></div><div><dt>Kalan</dt><dd>'+tl(c.kalan)+'</dd></div></dl></div>';
   }
   let lab, val, cls = "";
