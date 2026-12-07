@@ -323,7 +323,7 @@ const IK = {
 
 /* Kayıtlar yalnızca bu cihazda tutulur. Şifre ayrı bir anahtarda durur ve yedeğe girmez. */
 const ANAHTAR = "butcem-veri", K_YEDEK = "butcem-son-yedek", K_YEDEKSIZ = "butcem-yedeksiz", K_GORUNUM = "butcem-gorunum", K_SIFRE = "butcem-sifre";
-const SURUM = "7 Aralık 2026 (22)";   /* her değişiklikte güncelle: telefondaki kopyanın güncel olup olmadığı Ayarlar › Hakkında'da görünür */
+const SURUM = "7 Aralık 2026 (23)";   /* her değişiklikte güncelle: telefondaki kopyanın güncel olup olmadığı Ayarlar › Hakkında'da görünür */
 const oku = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
 const koy = (k, v) => { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} };
 
@@ -379,7 +379,7 @@ const norm = d => {
   }) : [];
   const giderler = a(d.giderler, "gider"), gelirler = a(d.gelirler, "gelir");
   /* Ödeme yöntemleri: Hesaptan, Kredi kartı ve Nakit her zaman vardır; eski kayıtlarda liste yoksa varsayılanlar gelir. */
-  let kartGun = gun1(ayar.kartGun) || 8;
+  let kartGun = gun1(ayar.kartGun);   /* hazır gün yok: kullanıcı kendisi yazar */
   let yon = Array.isArray(ayar.yontemler)
     ? ayar.yontemler.filter(o => o && typeof o === "object").map(o => ({ id: String(o.id || uid()), ad: adTemiz(o.ad, 30), tur: ["hesap","kart","cuzdan"].includes(o.tur) ? o.tur : "hesap", gun: gun1(o.gun), ekstre: ekstreTemiz(o.ekstre) })).filter(o => o.ad)
     : yontemVars(kartGun);
@@ -427,7 +427,8 @@ function hesap(k) {
   /* Her kartın taksitleri tek satırda toplanır. */
   for (const kr of kl) {
     const tk = tak.filter(t => taksitKarti(t).id === kr.id);
-    if (tk.length) gid.push({ id: "_taksit_"+kr.id, kind: "taksit", kart: kr.id, ad: (kl.length > 1 ? kr.ad+" taksitleri" : "Taksitler")+" ("+ayAd(k)+")", gun: Math.min(...tk.map(t => gunVar(t) ? t.gun : kr.gun)), tutar: sum(tk.map(t => t.tutar)), odeme: kr.ad, kategori: "Taksit", sira: 900 });
+    const tg = tk.map(t => gunVar(t) ? t.gun : kr.gun).filter(g => g > 0);
+    if (tk.length) gid.push({ id: "_taksit_"+kr.id, kind: "taksit", kart: kr.id, ad: (kl.length > 1 ? kr.ad+" taksitleri" : "Taksitler")+" ("+ayAd(k)+")", gun: tg.length ? Math.min(...tg) : null, tutar: sum(tk.map(t => t.tutar)), odeme: kr.ad, kategori: "Taksit", sira: 900 });
   }
   /* Her kartın o ayki harcamaları, kartın son ödeme gününde hesaptan ödenir; harcama yoksa "0 ₺" satırı çıkmaz.
      O ay için tutar elle yazıldıysa (kr.ekstre) hesaplanan yerine o kullanılır. */
@@ -466,7 +467,7 @@ function hesap(k) {
 
 const durumAdi = r => { const kart = turu(r.odeme) === "kart"; return r.odendi ? (kart ? "Çekildi" : "Ödendi") : (kart ? "Çekilecek" : "Bekliyor"); };
 function satir(r) {
-  const ayBoyu = r.kind === "gider" && !gunVar(r);
+  const ayBoyu = !gunVar(r);   /* günü yazılmamış gider ya da kart */
   const g = +r.vade.slice(8,10);
   const hg = HG[new Date(+r.vade.slice(0,4), +r.vade.slice(5,7)-1, g).getDay()];
   const ozelAy = r.kind === "gider" && r.tutar !== r.normal;
@@ -705,7 +706,7 @@ function kategoriSayfa() {
       : ar("kat", k, esc(k), n(k))).join("")
     + '</ul><button class="add" data-act="kat" data-v="">+ Kategori ekle</button></section>';
 }
-const yontemAcik = y => y.tur === "kart" ? "Kredi kartı · son ödeme: ayın "+y.gun+". günü" : y.id === "hesap" ? "Banka hesabından" : y.id === "nakit" ? "Cebinden" : y.tur === "cuzdan" ? "Yemek kartı · hesabını etkilemez" : "Hesabından";
+const yontemAcik = y => y.tur === "kart" ? "Kredi kartı · " + (y.gun ? "son ödeme: ayın "+y.gun+". günü" : "son ödeme günü yazılmadı") : y.id === "hesap" ? "Banka hesabından" : y.id === "nakit" ? "Cebinden" : y.tur === "cuzdan" ? "Yemek kartı · hesabını etkilemez" : "Hesabından";
 function odemeSayfa() {
   const n = ad => { const s = S.giderler.filter(g => g.odeme === ad).length; return s ? s+" gider" : ""; };
   return '<section class="pad ag"><ul class="ayl">'
@@ -821,7 +822,7 @@ function form(k, x) {
   if (k === "kart") { const kr = x, r = hesap(V.ay).rows.find(o => o.id === "_kart_"+kr.id), oto = r ? r.oto : 0;
     return '<form data-form="kart" data-id="'+esc(kr.id)+'" novalidate>'+baslik(esc(kr.ad)+" ödemesi")
       + '<div class="two">'+alan("Tutar (₺)", '<input name="tutar" inputmode="decimal" autocomplete="off" value="'+esc(sayiYaz(r ? yuvarla(r.tutar) : 0))+'" placeholder="0">')
-      + alan("Ayın kaçı", '<input name="gun" type="number" inputmode="numeric" min="1" max="31" value="'+kr.gun+'">')+'</div>'
+      + alan("Ayın kaçı", '<input name="gun" type="number" inputmode="numeric" min="1" max="31" value="'+(kr.gun || "")+'">')+'</div>'
       + '<p class="hint">Karttan yaptığın giderlerin toplamı: '+tl(oto)+'.'+(r && r.elle ? ' Bu ayın tutarını sen yazdın.' : '')+'</p>'
       + '<p class="hint">Tutar sadece '+ayAd(V.ay)+' için geçerli olur. Gün, bütün aylarda bu kartın son ödeme günü olur.</p>'
       + '<div class="acts">'+(r && r.elle ? '<button type="button" class="save ikinci" data-act="kartOto" data-v="'+esc(kr.id)+'">Otomatiğe dön</button>' : "")+'<button class="save">Kaydet</button></div></form>'; }
@@ -1139,7 +1140,7 @@ document.addEventListener("click", e => {
   if (a === "secYil") { $("#sheet").innerHTML = aySecici(+b.dataset.y); return; }
   if (a === "secAy") { V.ay = b.dataset.v; sheetKapa(); ciz(); return; }
   if (a === "filtre") { V.filtre = b.dataset.v; ciz(); return; }
-  if (a === "bos") { S = norm({ ayar: { kartGun: 8 } }); durum = "hazir"; yaz(); ciz(); return; }
+  if (a === "bos") { S = norm({}); durum = "hazir"; yaz(); ciz(); return; }
   if (!S) return;
   if (a === "yedek") { yedekAl(); return; }
   if (a === "kapsam") { const f = b.closest("form[data-form]"); if (f) { f.dataset.kapsam = b.dataset.v; kaydet(f); } return; }
