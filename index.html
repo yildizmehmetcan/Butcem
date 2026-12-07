@@ -125,6 +125,11 @@ h3{font:700 19px/1.2 var(--fd);margin:0}
 .chip{font-style:normal;font-size:12px;font-weight:600;padding:3px 12px;border-radius:99px;background:var(--pbg);color:var(--pink);white-space:nowrap}
 .chip.ok{background:var(--okbg);color:var(--okink)}
 .row.zero{opacity:.5}
+.row.ik{grid-template-columns:50px 36px minmax(0,1fr) auto;gap:10px}
+.kik{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;background:var(--soft);color:var(--gt)}
+.bars .kn{display:flex;align-items:center;gap:10px;min-width:0}
+.kik.k{flex:none;width:32px;height:32px;border-radius:11px;font-style:normal}
+.kik.k svg{width:18px;height:18px}
 .empty{color:var(--mute);padding:14px 2px;margin:0;list-style:none}
 .add{display:block;width:100%;margin:10px 0 0;min-height:54px;border-radius:99px;border:0;background:var(--card);font-weight:700;color:var(--gt)}
 /* Bölümlü seçim düğmesi */
@@ -320,10 +325,30 @@ const IK = {
   tik: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
   sil: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 5H9l-6 7 6 7h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1z"/><path d="M17 9l-5 5M12 9l5 5"/></svg>'
 };
+/* Kategori simgeleri: çizgi, temanın rengini alır. Listede olmayan (sonradan eklenen) kategoride üç nokta çıkar. */
+const KAT_IK = {
+  "Kira & aidat": '<path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v10h13V10"/><path d="M10 20v-5.5h4V20"/>',
+  "Fatura": '<path d="M13 2.5 4.5 13.5h6.5l-1 8 8.5-11h-6.5z"/>',
+  "Abonelik": '<rect x="3" y="4.5" width="18" height="12.5" rx="2.5"/><path d="m10.2 8.2 4.3 2.6-4.3 2.6z"/><path d="M8 20.5h8"/>',
+  "Market": '<path d="M2.5 4H5l2.3 10.5h10.4L20 7.5H6"/><circle cx="9" cy="19" r="1.4"/><circle cx="16.5" cy="19" r="1.4"/>',
+  "Yemek & kafe": '<path d="M4 9.5h12.5V14a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M16.5 10.5h1.2a2.6 2.6 0 0 1 0 5.2h-1.4"/><path d="M8 3.5v2.5M12.5 3.5v2.5"/>',
+  "Ulaşım": '<rect x="5" y="3" width="14" height="15" rx="3"/><path d="M5 11h14"/><path d="M8 18v3M16 18v3"/><path d="M8.5 14.5h.01M15.5 14.5h.01"/>',
+  "Alışveriş": '<path d="M5 8h14l-1.2 12.5H6.2z"/><path d="M9 10V6.5a3 3 0 0 1 6 0V10"/>',
+  "Sağlık & spor": '<path d="M12 20.5s-7.5-4.6-7.5-10.3A4.2 4.2 0 0 1 12 7.6a4.2 4.2 0 0 1 7.5 2.6c0 5.7-7.5 10.3-7.5 10.3z"/><path d="M7.5 12h2.5l1.2-2 1.6 4 1.2-2h2.5"/>',
+  "Eğitim": '<path d="M4.5 5.5A2.5 2.5 0 0 1 7 3h12.5v15H7a2.5 2.5 0 0 0-2.5 2.5z"/><path d="M4.5 20.5v-15"/><path d="M9 7.5h6.5"/>',
+  "Eğlence": '<path d="M3 7h18v3a2 2 0 0 0 0 4v3H3v-3a2 2 0 0 0 0-4z"/><path d="M14.5 7.5v1.5M14.5 11.25v1.5M14.5 15v1.5"/>',
+  "Kişisel bakım": '<circle cx="6.5" cy="7" r="2.6"/><circle cx="6.5" cy="17" r="2.6"/><path d="M8.7 8.4 20 17M8.7 15.6 20 7"/>',
+  "Hobi": '<path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.6-.8 1.6-1.6 0-1.1-.9-1.5-.9-2.5 0-.9.7-1.6 1.6-1.6H16a5 5 0 0 0 5-5C21 6.4 17 3 12 3z"/><path d="M7.5 11.5h.01M10 7.5h.01M14.5 7.5h.01"/>',
+  "Araba": '<path d="M4 15.5v-3.2L6.3 7h11.4l2.3 5.3v3.2a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z"/><path d="M4 12.3h16"/><path d="M7 16.5v2M17 16.5v2"/>',
+  "Yatırım / Birikim": '<path d="m3 17 6-6 4 4 8-8"/><path d="M15 7h6v6"/>',
+  "Taksit": '<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+  "_kart": '<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3 10h18"/><path d="M7 15h4"/>'
+};
+const katIkon = k => '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="'+(KAT_IK[k] ? 1.9 : 3.2)+'" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(KAT_IK[k] || '<path d="M6 12h.01M12 12h.01M18 12h.01"/>')+'</svg>';
 
 /* Kayıtlar yalnızca bu cihazda tutulur. Şifre ayrı bir anahtarda durur ve yedeğe girmez. */
 const ANAHTAR = "butcem-veri", K_YEDEK = "butcem-son-yedek", K_YEDEKSIZ = "butcem-yedeksiz", K_GORUNUM = "butcem-gorunum", K_SIFRE = "butcem-sifre";
-const SURUM = "7 Aralık 2026 (23)";   /* her değişiklikte güncelle: telefondaki kopyanın güncel olup olmadığı Ayarlar › Hakkında'da görünür */
+const SURUM = "7 Aralık 2026 (24)";   /* her değişiklikte güncelle: telefondaki kopyanın güncel olup olmadığı Ayarlar › Hakkında'da görünür */
 const oku = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
 const koy = (k, v) => { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} };
 
@@ -473,8 +498,9 @@ function satir(r) {
   const ozelAy = r.kind === "gider" && r.tutar !== r.normal;
   const alt = r.kind === "taksit" ? r.odeme+" · taksit planından" : r.kind === "kart" ? (r.elle ? "Hesaptan · tutarı sen yazdın" : "Hesaptan · bu ayın kart harcamaları")
     : (ozelAy ? "Normalde " + tl(r.normal) + " · " : "") + r.odeme + (r.kategori ? " · " + r.kategori : "");
-  return '<li><button class="row'+(r.tutar ? "" : " zero")+(r.kind !== "gider" ? " calcd" : "")+'" data-act="ac" data-k="'+r.kind+'" data-id="'+esc(r.id)+'">'
+  return '<li><button class="row ik'+(r.tutar ? "" : " zero")+(r.kind !== "gider" ? " calcd" : "")+'" data-act="ac" data-k="'+r.kind+'" data-id="'+esc(r.id)+'">'
     + '<span class="when"><b>'+(ayBoyu ? "Ay" : g)+'</b><small>'+(ayBoyu ? "boyu" : hg)+'</small></span>'
+    + '<span class="kik">'+katIkon(r.kind === "kart" ? "_kart" : r.kategori)+'</span>'
     + '<span class="what"><b>'+esc(r.ad)+'</b><small>'+esc(alt)+'</small></span>'
     + '<span class="amt"><b>'+tl(r.tutar)+'</b><em class="chip'+(r.tutar && r.odendi ? " ok" : "")+'">'+(r.tutar ? durumAdi(r) : "Bu ay yok")+'</em></span></button></li>';
 }
@@ -493,7 +519,7 @@ function satirBasit(kind, x, ust, alt, ek, chip) {
 }
 const taksitSatir = t => satirBasit("taksitp", t, [gunVar(t) ? String(t.gun) : "–", "gün"], aralik(t) + (kartlar().length > 1 ? " · "+taksitKarti(t).ad : ""), null, "");
 const yatSatir = y => satirBasit("yatirim", y, y.tarih ? [String(+y.tarih.slice(8,10)), KISA[+y.tarih.slice(5,7)-1]+" "+y.tarih.slice(2,4)] : ["–",""], [y.tur, y.nerede].filter(Boolean).join(" · ") || "Tarihsiz", null, "");
-const bars = list => { const max = Math.max(1, ...list.map(x => x[1])); return '<ul class="bars">'+list.map(([n,v]) => '<li><span>'+esc(n)+'</span><b>'+tl(v)+'</b><span class="iz"><span style="width:'+Math.max(2, v/max*100).toFixed(1)+'%"></span></span></li>').join("")+'</ul>'; };
+const bars = (list, ik) => { const max = Math.max(1, ...list.map(x => x[1])); return '<ul class="bars">'+list.map(([n,v]) => '<li><span'+(ik ? ' class="kn"><i class="kik k">'+katIkon(n)+'</i>' : '>')+esc(n)+'</span><b>'+tl(v)+'</b><span class="iz"><span style="width:'+Math.max(2, v/max*100).toFixed(1)+'%"></span></span></li>').join("")+'</ul>'; };
 
 /* Üst bölüm sekmeye göre: Gelir'de toplam gelir, Giderler'de toplam gider,
    Özet'te ödenen/bekleyen çubuğu ve üç rakam, Yatırım'da yatırım yapabileceğin tutar. */
@@ -541,7 +567,7 @@ function ozet(c) {
     + '<section class="pad"><div class="head2"><h2>Sıradaki ödemeler</h2>'+(sira.length > 4 ? '<button class="link" data-act="tab" data-v="gider" data-f="bekleyen">Tümü ('+sira.length+')</button>' : "")+'</div>'
     + '<ul class="list">'+(ilk.length ? ilk.map(satir).join("") : '<li class="empty">'+(c.k < BU_AY ? "Bu ayın bütün ödemeleri tamam." : "Bu ay bekleyen ödeme yok.")+'</li>')+'</ul></section>'
     + '<section class="pad"><div class="head2"><h2>'+ayAd(c.k)+' toplamı</h2></div><dl class="ruled"><div><dt>Toplam gelir</dt><dd>'+tl(c.toplamGelir)+'</dd></div><div><dt>Toplam gider</dt><dd>'+tl(c.toplamGider)+'</dd></div><div><dt>Ay sonu kalan</dt><dd class="'+(c.aySonu < 0 ? "negt" : "")+'">'+tl(c.aySonu)+'</dd></div></dl></section>'
-    + (kats.length ? '<section class="pad"><div class="head2"><h2>Para nereye gidiyor</h2></div>'+bars(kats)+'</section>' : "")
+    + (kats.length ? '<section class="pad"><div class="head2"><h2>Para nereye gidiyor</h2></div>'+bars(kats, true)+'</section>' : "")
     + (yont.length ? '<section class="pad"><div class="head2"><h2>Ödeme yöntemi</h2></div>'+bars(yont)+'</section>' : "");
 }
 
