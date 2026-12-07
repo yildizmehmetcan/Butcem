@@ -284,7 +284,7 @@ const RENKLER = { gul: ["Gül","#8a2c57","#b14476"], gece: ["Gece","#1e2c5a","#3
 /* Ödeme yöntemi türleri: hesap ve nakit hesaptan düşer; kredi kartı kendi son ödeme gününde hesaptan ödenir; yemek kartı hesabı etkilemez. */
 const YTUR = { hesap: "Hesap", kart: "Kredi kartı", nakit: "Nakit", cuzdan: "Yemek kartı" };
 const SABIT_Y = ["hesap","kart","nakit"];
-const yontemVars = gun => [{ id: "hesap", ad: "Hesaptan", tur: "hesap" }, { id: "kart", ad: "Kredi kartı", tur: "kart", gun }, { id: "nakit", ad: "Nakit", tur: "nakit" }, { id: "pluxee", ad: "Pluxee", tur: "cuzdan" }];
+const yontemVars = gun => [{ id: "hesap", ad: "Hesaptan", tur: "hesap" }, { id: "kart", ad: "Kredi kartı", tur: "kart", gun }, { id: "nakit", ad: "Nakit", tur: "nakit" }];
 const nf = new Intl.NumberFormat("tr-TR",{maximumFractionDigits:0});
 const tl = n => nf.format(Math.round(+n||0) || 0) + " ₺";   /* "|| 0": "-0 ₺" yazmasın */
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -323,7 +323,7 @@ const IK = {
 
 /* Kayıtlar yalnızca bu cihazda tutulur. Şifre ayrı bir anahtarda durur ve yedeğe girmez. */
 const ANAHTAR = "butcem-veri", K_YEDEK = "butcem-son-yedek", K_YEDEKSIZ = "butcem-yedeksiz", K_GORUNUM = "butcem-gorunum", K_SIFRE = "butcem-sifre";
-const SURUM = "7 Aralık 2026 (20)";   /* her değişiklikte güncelle: telefondaki kopyanın güncel olup olmadığı Ayarlar › Hakkında'da görünür */
+const SURUM = "7 Aralık 2026 (22)";   /* her değişiklikte güncelle: telefondaki kopyanın güncel olup olmadığı Ayarlar › Hakkında'da görünür */
 const oku = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
 const koy = (k, v) => { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} };
 
@@ -377,7 +377,7 @@ const norm = d => {
     if (tip === "gelir") y.nereye = typeof o.nereye === "string" && o.nereye ? o.nereye : "Hesaba";
     return y;
   }) : [];
-  const giderler = a(d.giderler, "gider");
+  const giderler = a(d.giderler, "gider"), gelirler = a(d.gelirler, "gelir");
   /* Ödeme yöntemleri: Hesaptan, Kredi kartı ve Nakit her zaman vardır; eski kayıtlarda liste yoksa varsayılanlar gelir. */
   let kartGun = gun1(ayar.kartGun) || 8;
   let yon = Array.isArray(ayar.yontemler)
@@ -408,7 +408,7 @@ const norm = d => {
       gorunum: ["oto","acik","koyu"].includes(ayar.gorunum) ? ayar.gorunum : "oto",
       hatirlat: ["hafta","ay","yok"].includes(ayar.hatirlat) ? ayar.hatirlat : "ay",
       kategoriler: kat, yontemler: yon },
-    gelirler: a(d.gelirler, "gelir"), giderler, taksitler: a(d.taksitler), yatirimlar: a(d.yatirimlar), yatBilgi: yatBilgiTemiz(d.yatBilgi) };
+    gelirler, giderler, taksitler: a(d.taksitler), yatirimlar: a(d.yatirimlar), yatBilgi: yatBilgiTemiz(d.yatBilgi) };
 };
 const liste = k => ({ gider: S.giderler, gelir: S.gelirler, taksitp: S.taksitler, yatirim: S.yatirimlar })[k];
 const yontemBul = id => S.ayar.yontemler.find(y => y.id === id);
@@ -711,7 +711,7 @@ function odemeSayfa() {
   return '<section class="pad ag"><ul class="ayl">'
     + S.ayar.yontemler.map(y => y.id === "hesap" || y.id === "nakit" ? arSabit(esc(y.ad), yontemAcik(y)+" · sabit", n(y.ad)) : ar("yon", y.id, esc(y.ad), n(y.ad), esc(yontemAcik(y)))).join("")
     + '</ul><button class="add" data-act="yon" data-v="">+ Ödeme yöntemi ekle</button>'
-    + '<p class="not">Kredi kartı harcamaları, kartın son ödeme gününde hesabından ödenmiş sayılır. Yemek kartı (Pluxee, Multinet gibi) kendi bakiyesiyle ödenir; ona gelen parayı gelir eklerken seçebilirsin.</p></section>';
+    + '<p class="not">Kredi kartı harcamaları, kartın son ödeme gününde hesabından ödenmiş sayılır. Yemek kartı gibi yöntemler kendi bakiyesiyle ödenir; ona gelen parayı gelir eklerken seçebilirsin.</p></section>';
 }
 function yedekSayfa() {
   const son = oku(K_YEDEK);
