@@ -50,7 +50,9 @@
 html,body{margin:0}
 /* Uygulama gibi davransın: iki parmakla/çift dokunuşla büyütme ve sayfanın esneyip kayması yok. */
 html{touch-action:manipulation;touch-action:pan-x pan-y;overscroll-behavior:none;-webkit-text-size-adjust:100%}
-body{background:var(--bg);color:var(--ink);font:16px/1.5 var(--f);overflow-x:clip;padding-bottom:calc(84px + env(safe-area-inset-bottom));overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+/* min-height: ana ekrana eklenen uygulamada sayfa ekrandan kısa kalınca iPhone alt çubuğu üst şerit kadar yukarıda bırakıyor;
+   sayfa her zaman ekrandan biraz uzun olsun ki alt çubuk her sekmede en altta dursun. */
+body{min-height:calc(100vh + env(safe-area-inset-top));background:var(--bg);color:var(--ink);font:16px/1.5 var(--f);overflow-x:clip;padding-bottom:calc(84px + env(safe-area-inset-bottom));overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 input,select,textarea{-webkit-user-select:text;user-select:text}
 body.lock{overflow:hidden}
 button,input,select{font:inherit;color:inherit}
@@ -280,7 +282,7 @@ const IK = {
 
 /* Kayıtlar yalnızca bu cihazda tutulur. Şifre ayrı bir anahtarda durur ve yedeğe girmez. */
 const ANAHTAR = "butcem-veri", K_YEDEK = "butcem-son-yedek", K_YEDEKSIZ = "butcem-yedeksiz", K_GORUNUM = "butcem-gorunum", K_SIFRE = "butcem-sifre";
-const SURUM = "7 Aralık 2026";   /* her değişiklikte güncelle: telefondaki kopyanın güncel olup olmadığı Ayarlar › Hakkında'da görünür */
+const SURUM = "7 Aralık 2026 (2)";   /* her değişiklikte güncelle: telefondaki kopyanın güncel olup olmadığı Ayarlar › Hakkında'da görünür */
 const oku = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
 const koy = (k, v) => { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} };
 
