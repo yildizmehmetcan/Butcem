@@ -281,7 +281,7 @@ const IK = {
 
 /* Kayıtlar yalnızca bu cihazda tutulur. Şifre ayrı bir anahtarda durur ve yedeğe girmez. */
 const ANAHTAR = "butcem-veri", K_YEDEK = "butcem-son-yedek", K_YEDEKSIZ = "butcem-yedeksiz", K_GORUNUM = "butcem-gorunum", K_SIFRE = "butcem-sifre";
-const SURUM = "7 Aralık 2026 (7)";   /* her değişiklikte güncelle: telefondaki kopyanın güncel olup olmadığı Ayarlar › Hakkında'da görünür */
+const SURUM = "7 Aralık 2026 (8)";   /* her değişiklikte güncelle: telefondaki kopyanın güncel olup olmadığı Ayarlar › Hakkında'da görünür */
 const oku = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
 const koy = (k, v) => { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} };
 
@@ -450,7 +450,7 @@ function ust(c) {
   return '<div class="wrap">'+ay+'<div class="fig'+cls+'"><span>'+lab+'</span><strong>'+val+'</strong></div></div>';
 }
 /* Özet üst bölümündeki küçük yazı: bu ayda bugünün tarihi (her gün kendiliğinden değişir), geçmiş ayda "… sonu", gelecek ayda "… planı". */
-const itibar = k => k === BU_AY ? (+BUGUN.slice(8))+" "+ayAd(k)+" itibarıyla" : k < BU_AY ? ayAd(k)+" sonu itibarıyla" : ayAd(k)+" planı";
+const itibar = k => k === BU_AY ? (+BUGUN.slice(8))+" "+ayAd(k)+" itibarı ile" : k < BU_AY ? ayAd(k)+" sonu itibarı ile" : ayAd(k)+" planı";
 /* "Diğer aylardaki …" kartı: dokununca aşağı açılır, içinde kayıtlar. */
 const digerKart = (bas, n, ic) => '<section class="pad"><details class="dkart"><summary><span>'+bas+'</span><span class="deg"><em class="chip">'+n+'</em>'+IK.sag+'</span></summary><ul class="list">'+ic+'</ul></details></section>';
 const AYAR_BASLIK = { kategori: "Kategoriler", odeme: "Ödeme yöntemleri", yedek: "Yedek ayarları" };
