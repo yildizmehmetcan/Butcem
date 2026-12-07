@@ -92,8 +92,8 @@ h3{font:700 19px/1.2 var(--fd);margin:0}
 .yil button,.aylar12 button{transition:transform .35s cubic-bezier(.34,1.56,.64,1),background-color .2s}
 .yil button:active,.aylar12 button:active{transform:scale(.92);transition:transform .08s ease-out}
 .today{border:0;background:var(--lime);color:var(--g);font-size:13px;font-weight:700;padding:3px 10px;border-radius:99px;min-height:26px}
-/* Üst bölümde açık tonlu kutu: solda, simge karesi ile yazı ve rakam kadar geniş; sağ taraf boş */
-.fig{margin-top:16px;display:flex;align-items:center;gap:14px;width:fit-content;max-width:100%;padding:12px 22px 12px 12px;border-radius:24px;background:rgba(255,255,255,.12)}
+/* Üst bölümde açık tonlu kutu: ortada, simge karesi ile yazı ve rakam kadar geniş */
+.fig{margin:16px auto 0;display:flex;align-items:center;gap:14px;width:fit-content;max-width:100%;padding:12px 22px 12px 12px;border-radius:24px;background:rgba(255,255,255,.12)}
 .fig .ht{min-width:0}
 .fig .ht span{display:block;color:var(--lime);font-size:14px}
 .fig strong{display:block;font:700 29px/1.1 var(--fd);letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -356,7 +356,7 @@ const katIkon = k =>'<svg viewBox="0 0 24 24" width="19" height="19" fill="none"
 
 /* Kayıtlar yalnızca bu cihazda tutulur. Şifre ayrı bir anahtarda durur ve yedeğe girmez. */
 const ANAHTAR = "butcem-veri", K_YEDEK = "butcem-son-yedek", K_YEDEKSIZ = "butcem-yedeksiz", K_GORUNUM = "butcem-gorunum", K_SIFRE = "butcem-sifre";
-const SURUM = "7 Aralık 2026 (28)";   /* her değişiklikte güncelle: telefondaki kopyanın güncel olup olmadığı Ayarlar › Hakkında'da görünür */
+const SURUM = "8 Aralık 2026 (29)";   /* her değişiklikte güncelle: telefondaki kopyanın güncel olup olmadığı Ayarlar › Hakkında'da görünür */
 const oku = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
 const koy = (k, v) => { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} };
 
