@@ -63,13 +63,22 @@ button{cursor:pointer}
 :focus-visible{outline:2px solid var(--coral);outline-offset:2px}
 h2{font:700 20px/1.2 var(--fd);letter-spacing:-.01em;margin:0;text-wrap:balance}
 h3{font:700 19px/1.2 var(--fd);margin:0}
-#top{position:sticky;top:0;z-index:4;background:radial-gradient(120% 120% at 100% 0%,var(--g2) 0%,var(--g) 60%);color:#fff;padding:calc(env(safe-area-inset-top) + 10px) max(4vw,16px) 26px;border-radius:0 0 40px 40px}
+#top{background:radial-gradient(120% 120% at 100% 0%,var(--g2) 0%,var(--g) 60%);color:#fff;padding:calc(env(safe-area-inset-top) + 10px) max(4vw,16px) 26px;border-radius:0 0 40px 40px}
 .wrap{max-width:720px;margin:0 auto}
 .mrow{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .ib{width:44px;height:44px;border-radius:22px;border:0;background:rgba(255,255,255,.1);color:#fff;display:grid;place-items:center;flex:none}
 .ib.yok{visibility:hidden}
 .mname{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;min-height:52px}   /* "Bu aya dön" çıkınca bölme büyümesin: yeri hep ayrılı */
 .mname b{font:700 20px/1.1 var(--fd)}
+/* Kaydırınca büyük bölme gider, yerine en üstte ince şerit gelir */
+#serit{position:fixed;top:0;left:0;right:0;z-index:4;background:var(--g);color:#fff;padding:calc(env(safe-area-inset-top) + 4px) max(4vw,16px) 6px;box-shadow:0 2px 14px rgba(0,0,0,.16);transform:translateY(-100%);visibility:hidden;transition:transform .2s ease,visibility 0s .2s}
+#serit.on{transform:none;visibility:visible;transition:transform .2s ease}
+#serit .ib{width:36px;height:36px;border-radius:18px}
+.snm{display:flex;flex-direction:column;align-items:center;text-align:center;min-width:0}
+.snm b{font:700 16px/1.25 var(--fd)}
+.snm span{font-size:12px;line-height:1.3;color:var(--lime);white-space:nowrap}
+.snm.neg strong{color:var(--coral)}
+@media (prefers-reduced-motion:reduce){#serit,#serit.on{transition:none}}
 .today{border:0;background:var(--lime);color:var(--g);font-size:13px;font-weight:700;padding:3px 10px;border-radius:99px;min-height:26px}
 .fig{margin-top:14px}
 .fig span{display:block;color:var(--lime);font-size:15px}
@@ -220,6 +229,7 @@ h3{font:700 19px/1.2 var(--fd);margin:0}
 </style>
 </head>
 <body>
+<div id="serit" inert aria-hidden="true"></div>
 <header id="top"><div class="wrap"><div class="mrow"><span></span><div class="mname"><b>Bütçem</b></div><span></span></div></div></header>
 <main id="main"><div class="state"><h2>Yükleniyor</h2></div></main>
 <nav id="nav" hidden aria-label="Bölümler">
@@ -284,7 +294,7 @@ const IK = {
 
 /* Kayıtlar yalnızca bu cihazda tutulur. Şifre ayrı bir anahtarda durur ve yedeğe girmez. */
 const ANAHTAR = "butcem-veri", K_YEDEK = "butcem-son-yedek", K_YEDEKSIZ = "butcem-yedeksiz", K_GORUNUM = "butcem-gorunum", K_SIFRE = "butcem-sifre";
-const SURUM = "7 Aralık 2026 (11)";   /* her değişiklikte güncelle: telefondaki kopyanın güncel olup olmadığı Ayarlar › Hakkında'da görünür */
+const SURUM = "7 Aralık 2026 (12)";   /* her değişiklikte güncelle: telefondaki kopyanın güncel olup olmadığı Ayarlar › Hakkında'da görünür */
 const oku = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
 const koy = (k, v) => { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} };
 
@@ -451,6 +461,22 @@ function ust(c) {
   else { lab = "Bu ay açık veriyorsun"; val = tl(-c.yapabilir); cls = " neg"; }
   return '<div class="wrap">'+ay+'<div class="fig'+cls+'"><span>'+lab+'</span><strong>'+val+'</strong></div></div>';
 }
+/* Kaydırınca en üstte kalan ince şerit: ay adı, oklar ve sekmenin ana rakamı. Ayarlar'da sadece başlık. */
+function serit(c) {
+  if (V.tab === "ayarlar") return '<div class="wrap mrow">'
+    + (V.ayarSayfa ? '<button class="ib" data-act="asayfa" data-v="" aria-label="Ayarlar\'a dön">'+IK.sol+'</button>' : '<span class="ib yok"></span>')
+    + '<div class="snm"><b>'+(AYAR_BASLIK[V.ayarSayfa] || "Ayarlar")+'</b></div><span class="ib yok"></span></div>';
+  let lab, val, neg = false;
+  if (V.tab === "gelir") { lab = "Toplam gelir"; val = c.toplamGelir; }
+  else if (V.tab === "gider") { lab = "Toplam gider"; val = c.toplamGider; }
+  else if (V.tab === "ozet") { lab = "Kalan"; val = c.kalan; neg = c.kalan < 0; }
+  else if (c.yapabilir >= 0) { lab = "Yatırım yapabileceğin"; val = c.yapabilir; }
+  else { lab = "Açık veriyorsun"; val = -c.yapabilir; neg = true; }
+  return '<div class="wrap mrow">'
+    + '<button class="ib" data-act="ay" data-n="-1" aria-label="Önceki ay">'+IK.sol+'</button>'
+    + '<div class="snm'+(neg ? " neg" : "")+'"><b>'+ayEt(c.k)+'</b><span>'+lab+' <strong>'+tl(val)+'</strong></span></div>'
+    + '<button class="ib" data-act="ay" data-n="1" aria-label="Sonraki ay">'+IK.ileri+'</button></div>';
+}
 /* Özet üst bölümündeki küçük yazı: bu ayda bugünün tarihi (her gün kendiliğinden değişir), geçmiş ayda "… sonu", gelecek ayda "… planı". */
 const itibar = k => k === BU_AY ? (+BUGUN.slice(8))+" "+ayAd(k)+" itibarı ile" : k < BU_AY ? ayAd(k)+" sonu itibarı ile" : ayAd(k)+" planı";
 /* "Diğer aylardaki …" kartı: dokununca aşağı açılır, içinde kayıtlar. */
@@ -593,17 +619,19 @@ function ciz() {
   $("#nav").hidden = !hazir;
   if (!hazir) {
     $("#top").className = ""; $("#top").innerHTML = '<div class="wrap"><div class="mrow"><span></span><div class="mname"><b>Bütçem</b></div><span></span></div></div>';
-    $("#main").innerHTML = durumHTML(); cizgiAyarla(); return;
+    $("#main").innerHTML = durumHTML(); $("#serit").innerHTML = ""; seritAyarla(); cizgiAyarla(); return;
   }
-  if (V.tab === "ayarlar") { $("#top").className = ""; $("#top").innerHTML = ayarUst(); $("#main").innerHTML = ayarlar(); }
+  if (V.tab === "ayarlar") { $("#top").className = ""; $("#top").innerHTML = ayarUst(); $("#serit").innerHTML = serit(null); $("#main").innerHTML = ayarlar(); }
   else {
     const c = hesap(V.ay);
     $("#top").className = "";
     $("#top").innerHTML = ust(c);
+    $("#serit").innerHTML = serit(c);
     $("#main").innerHTML = V.tab === "gider" ? giderler(c) : V.tab === "gelir" ? gelir(c) : V.tab === "yatirim" ? yatirim(c) : ozet(c);
   }
   for (const b of document.querySelectorAll("#nav button")) b.setAttribute("aria-current", b.dataset.v === V.tab ? "page" : "false");
   if (!cizgiAyarla() && window.scrollY) window.scrollTo(0, 0);   /* sayfa kısaldıysa kaymış halde kalmasın, çizgi de görünmesin */
+  seritAyarla();
 }
 
 const alan = (lab, ic) => '<label class="f"><span>'+lab+'</span>'+ic+'</label>';
@@ -976,7 +1004,7 @@ document.addEventListener("click", e => {
   if (a === "ac") {
     const k = b.dataset.k, id = b.dataset.id;
     if (k === "kart") return sheetAc(kartBilgi(hesap(V.ay), id.slice(6)));   /* "_kart_" + kartın kimliği */
-    if (k === "taksit") { V.tab = "gider"; gorunumYaz(); sheetKapa(); ciz(); const t = document.getElementById("taksit"); if (t) window.scrollTo(0, t.getBoundingClientRect().top + window.scrollY - $("#top").offsetHeight); return; }   /* sabit üst bölmenin altında kalmasın */
+    if (k === "taksit") { V.tab = "gider"; gorunumYaz(); sheetKapa(); ciz(); const t = document.getElementById("taksit"); if (t) window.scrollTo(0, t.getBoundingClientRect().top + window.scrollY - $("#serit").offsetHeight); return; }   /* üstteki ince şeridin altında kalmasın */
     const x = (liste(k) || []).find(o => o.id === id); if (x) sheetAc(form(k, x));
     return;
   }
@@ -1018,6 +1046,13 @@ const kaydirGerek = () => {
 /* Sığan sayfada sağdaki kaydırma çizgisi de gizlenir; yoksa sayfa kayabilir sanılıyor. Kaydırma gerekiyorsa true döner. */
 const cizgiAyarla = () => { const k = kaydirGerek(); document.documentElement.classList.toggle("sigar", !k); return k; };
 window.addEventListener("resize", cizgiAyarla);
+/* Büyük bölme ekrandan çıkınca ince şerit yukarıdan iner, bölme geri görünür olunca kalkar. */
+const seritAyarla = () => {
+  const s = $("#serit"), on = durum === "hazir" && !!S && !!s.firstChild && $("#top").getBoundingClientRect().bottom < s.offsetHeight;
+  if (s.classList.contains("on") === on) return;
+  s.classList.toggle("on", on); s.inert = !on; s.setAttribute("aria-hidden", on ? "false" : "true");
+};
+window.addEventListener("scroll", seritAyarla, { passive: true });
 let kayabilir = true;
 document.addEventListener("touchstart", () => { kayabilir = cizgiAyarla(); }, { passive: true });
 document.addEventListener("touchmove", e => {
