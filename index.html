@@ -73,20 +73,17 @@ h3{font:700 19px/1.2 var(--fd);margin:0}
 /* Kaydırınca büyük bölme gider, yerine en üstte ince şerit gelir */
 #serit{position:fixed;top:0;left:0;right:0;z-index:4;background:var(--g);color:#fff;padding:calc(env(safe-area-inset-top) + 4px) max(4vw,16px) 6px;box-shadow:0 2px 14px rgba(0,0,0,.16);transform:translateY(-100%);visibility:hidden;transition:transform .2s ease,visibility 0s .2s}
 #serit.on{transform:none;visibility:visible;transition:transform .2s ease}
-#serit .ib{width:36px;height:36px;border-radius:18px}
-.snm{display:flex;flex-direction:column;align-items:center;text-align:center;min-width:0}
+.snm{display:flex;align-items:center;justify-content:center;min-height:36px;text-align:center}   /* 36px: şeridin kalınlığı oklar varkenki gibi kalsın */
 .snm b{font:700 16px/1.25 var(--fd)}
-.snm span{font-size:12px;line-height:1.3;color:var(--lime);white-space:nowrap}
-.snm.neg strong{color:var(--coral)}
 @media (prefers-reduced-motion:reduce){#serit,#serit.on{transition:none}}
 .today{border:0;background:var(--lime);color:var(--g);font-size:13px;font-weight:700;padding:3px 10px;border-radius:99px;min-height:26px}
-.fig{margin-top:14px}
+.fig{margin-top:14px;text-align:center}
 .fig span{display:block;color:var(--lime);font-size:15px}
 .fig strong{display:block;font:700 32px/1.1 var(--fd);letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap}
 .fig.neg strong{color:var(--coral)}
 /* Özet'in üst bölümü: ödenen/bekleyen çubuğu ve üç rakam */
 .bar{height:8px;border-radius:4px;background:rgba(255,255,255,.16);margin:18px 0 6px;overflow:hidden}
-.itibar{margin:14px 0 0;color:var(--lime);font-size:15px;font-weight:600}
+.itibar{margin:14px 0 0;color:var(--lime);font-size:15px;font-weight:600;text-align:center}
 .itibar+.bar{margin-top:10px}
 .bar i{display:block;height:100%;background:var(--lime);border-radius:4px;transition:width .4s}
 .barlab{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:rgba(255,255,255,.78)}
@@ -294,7 +291,7 @@ const IK = {
 
 /* Kayıtlar yalnızca bu cihazda tutulur. Şifre ayrı bir anahtarda durur ve yedeğe girmez. */
 const ANAHTAR = "butcem-veri", K_YEDEK = "butcem-son-yedek", K_YEDEKSIZ = "butcem-yedeksiz", K_GORUNUM = "butcem-gorunum", K_SIFRE = "butcem-sifre";
-const SURUM = "7 Aralık 2026 (12)";   /* her değişiklikte güncelle: telefondaki kopyanın güncel olup olmadığı Ayarlar › Hakkında'da görünür */
+const SURUM = "7 Aralık 2026 (13)";   /* her değişiklikte güncelle: telefondaki kopyanın güncel olup olmadığı Ayarlar › Hakkında'da görünür */
 const oku = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
 const koy = (k, v) => { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} };
 
@@ -461,22 +458,8 @@ function ust(c) {
   else { lab = "Bu ay açık veriyorsun"; val = tl(-c.yapabilir); cls = " neg"; }
   return '<div class="wrap">'+ay+'<div class="fig'+cls+'"><span>'+lab+'</span><strong>'+val+'</strong></div></div>';
 }
-/* Kaydırınca en üstte kalan ince şerit: ay adı, oklar ve sekmenin ana rakamı. Ayarlar'da sadece başlık. */
-function serit(c) {
-  if (V.tab === "ayarlar") return '<div class="wrap mrow">'
-    + (V.ayarSayfa ? '<button class="ib" data-act="asayfa" data-v="" aria-label="Ayarlar\'a dön">'+IK.sol+'</button>' : '<span class="ib yok"></span>')
-    + '<div class="snm"><b>'+(AYAR_BASLIK[V.ayarSayfa] || "Ayarlar")+'</b></div><span class="ib yok"></span></div>';
-  let lab, val, neg = false;
-  if (V.tab === "gelir") { lab = "Toplam gelir"; val = c.toplamGelir; }
-  else if (V.tab === "gider") { lab = "Toplam gider"; val = c.toplamGider; }
-  else if (V.tab === "ozet") { lab = "Kalan"; val = c.kalan; neg = c.kalan < 0; }
-  else if (c.yapabilir >= 0) { lab = "Yatırım yapabileceğin"; val = c.yapabilir; }
-  else { lab = "Açık veriyorsun"; val = -c.yapabilir; neg = true; }
-  return '<div class="wrap mrow">'
-    + '<button class="ib" data-act="ay" data-n="-1" aria-label="Önceki ay">'+IK.sol+'</button>'
-    + '<div class="snm'+(neg ? " neg" : "")+'"><b>'+ayEt(c.k)+'</b><span>'+lab+' <strong>'+tl(val)+'</strong></span></div>'
-    + '<button class="ib" data-act="ay" data-n="1" aria-label="Sonraki ay">'+IK.ileri+'</button></div>';
-}
+/* Kaydırınca en üstte kalan ince şerit: her sekmede ortada sadece bugünün tarihi (gün değişince kendiliğinden yenilenir). */
+const serit = () => '<div class="wrap snm"><b>'+(+BUGUN.slice(8))+" "+ayAd(BU_AY)+" "+BUGUN.slice(0,4)+'</b></div>';
 /* Özet üst bölümündeki küçük yazı: bu ayda bugünün tarihi (her gün kendiliğinden değişir), geçmiş ayda "… sonu", gelecek ayda "… planı". */
 const itibar = k => k === BU_AY ? (+BUGUN.slice(8))+" "+ayAd(k)+" itibarı ile" : k < BU_AY ? ayAd(k)+" sonu itibarı ile" : ayAd(k)+" planı";
 /* "Diğer aylardaki …" kartı: dokununca aşağı açılır, içinde kayıtlar. */
@@ -621,12 +604,12 @@ function ciz() {
     $("#top").className = ""; $("#top").innerHTML = '<div class="wrap"><div class="mrow"><span></span><div class="mname"><b>Bütçem</b></div><span></span></div></div>';
     $("#main").innerHTML = durumHTML(); $("#serit").innerHTML = ""; seritAyarla(); cizgiAyarla(); return;
   }
-  if (V.tab === "ayarlar") { $("#top").className = ""; $("#top").innerHTML = ayarUst(); $("#serit").innerHTML = serit(null); $("#main").innerHTML = ayarlar(); }
+  if (V.tab === "ayarlar") { $("#top").className = ""; $("#top").innerHTML = ayarUst(); $("#serit").innerHTML = serit(); $("#main").innerHTML = ayarlar(); }
   else {
     const c = hesap(V.ay);
     $("#top").className = "";
     $("#top").innerHTML = ust(c);
-    $("#serit").innerHTML = serit(c);
+    $("#serit").innerHTML = serit();
     $("#main").innerHTML = V.tab === "gider" ? giderler(c) : V.tab === "gelir" ? gelir(c) : V.tab === "yatirim" ? yatirim(c) : ozet(c);
   }
   for (const b of document.querySelectorAll("#nav button")) b.setAttribute("aria-current", b.dataset.v === V.tab ? "page" : "false");
