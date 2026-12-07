@@ -70,18 +70,19 @@ h3{font:700 19px/1.2 var(--fd);margin:0}
 .today{border:0;background:var(--lime);color:var(--g);font-size:13px;font-weight:700;padding:3px 10px;border-radius:99px;min-height:26px}
 .fig{margin-top:14px}
 .fig span{display:block;color:var(--lime);font-size:15px}
-.fig strong{display:block;font:700 clamp(40px,12vw,58px)/1.05 var(--fd);letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap}
-.fig small{display:block;color:rgba(255,255,255,.72);font-size:13px;margin-top:4px}
+.fig strong{display:block;font:700 32px/1.1 var(--fd);letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap}
 .fig.neg strong{color:var(--coral)}
-#top:not(.full) .fig strong{font-size:32px}
+/* Özet'in ilk kartı: hesapta kalan tutar, ödenen/bekleyen çubuğu ve üç rakam */
+.durum{background:var(--card);border-radius:28px;padding:16px 20px 14px}
+.durum .not{margin:0;color:var(--coralInk);font-weight:600}
 /* "Hesapta X ₺ bırakarak": dokununca tutar değişir */
-.tlink{display:inline-flex;align-items:center;gap:6px;margin-top:8px;min-height:32px;padding:4px 12px;border:0;border-radius:99px;background:rgba(255,255,255,.14);color:#fff;font-size:13px;font-weight:600}
+.tlink{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:4px 12px;border:0;border-radius:99px;background:var(--okbg);color:var(--okink);font-size:13px;font-weight:600}
 .tlink svg{width:14px;height:14px;flex:none}
-.bar{height:8px;border-radius:4px;background:rgba(255,255,255,.16);margin:18px 0 6px;overflow:hidden}
-.bar i{display:block;height:100%;background:var(--lime);border-radius:4px;transition:width .4s}
-.barlab{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:rgba(255,255,255,.78)}
-.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0 0;border-top:1px solid rgba(255,255,255,.18);padding-top:12px}
-.trio dt{font-size:12px;color:rgba(255,255,255,.72)}
+.bar{height:8px;border-radius:4px;background:var(--soft);margin:14px 0 6px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--bar);border-radius:4px;transition:width .4s}
+.barlab{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--mute)}
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0 0;border-top:1px solid var(--line);padding-top:12px}
+.trio dt{font-size:12px;color:var(--mute)}
 .trio dd{margin:2px 0 0;font:600 17px/1.2 var(--fd);font-variant-numeric:tabular-nums;white-space:nowrap}
 .pad{padding:26px max(4vw,16px) 4px;max-width:720px;margin:0 auto}
 .pad.ag{padding-top:20px}
@@ -134,7 +135,7 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
 .state h2{color:var(--ink);margin-bottom:8px}
 .state .save{margin-top:16px;padding:0 24px}
 .state .link{display:block;margin:10px auto 0}
-/* Ayarlar: gruplanmış satırlar, anahtar ve renk seçimi */
+/* Ayarlar: gruplanmış satırlar ve renk seçimi */
 .ayl{list-style:none;margin:0;padding:4px 18px}
 .ar{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:58px;padding:10px 0;border:0;border-bottom:1px solid var(--line);background:none;text-align:left;font-weight:600}
 .ayl>li:last-child>.ar,.ayl>li.ar:last-child{border-bottom:0}
@@ -142,10 +143,6 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
 .deg{display:flex;align-items:center;gap:4px;flex:none;color:var(--mute);font-weight:400;font-size:15px;white-space:nowrap}
 .deg svg{width:18px;height:18px;opacity:.6}
 .ar.tehlike{color:var(--coralInk);justify-content:center}
-.anah{flex:none;position:relative;width:51px;height:31px;border-radius:99px;background:var(--segbg);transition:background .2s}
-.anah::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 5px rgba(0,0,0,.22);transition:transform .2s}
-[aria-checked=true]>.anah{background:var(--bar)}
-[aria-checked=true]>.anah::after{transform:translateX(20px)}
 .renkler{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;background:var(--card);border-radius:28px;padding:16px 8px 12px}
 .renkler button{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:7px;padding:0;font-size:12px;font-weight:600;color:var(--mute)}
 .renkler i{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:radial-gradient(120% 120% at 100% 0%,var(--s2) 0%,var(--s1) 60%);color:#fff}
@@ -209,7 +206,7 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
 .salla{animation:salla .35s}
 @keyframes salla{20%,60%{transform:translateX(-10px)}40%,80%{transform:translateX(10px)}}
 .gizli{position:fixed;left:-200px;top:0;width:1px;height:1px;opacity:0}
-@media (prefers-reduced-motion:reduce){#sheet,.salla{animation:none}.bar i,.anah,.anah::after{transition:none}}
+@media (prefers-reduced-motion:reduce){#sheet,.salla{animation:none}.bar i{transition:none}}
 /* Dokununca hafif solma: basıldığı hissedilsin */
 .row:active,.add:active,.save:active,.del:active,.link:active,.ib:active,.today:active,#nav button:active,.seg>button:active,.ar:active,.renkler button:active,.tlink:active,.tus button:active,.kdel:active{opacity:.6}
 @media (min-width:700px){.pad{padding-top:30px}}
@@ -244,8 +241,7 @@ const YTUR = { hesap: "Hesap", kart: "Kredi kartı", nakit: "Nakit", cuzdan: "Ye
 const SABIT_Y = ["hesap","kart","nakit"];
 const yontemVars = gun => [{ id: "hesap", ad: "Hesaptan", tur: "hesap" }, { id: "kart", ad: "Kredi kartı", tur: "kart", gun }, { id: "nakit", ad: "Nakit", tur: "nakit" }, { id: "pluxee", ad: "Pluxee", tur: "cuzdan" }];
 const nf = new Intl.NumberFormat("tr-TR",{maximumFractionDigits:0});
-/* "Tutarları gizle" açıkken rakamlar görünmez; "|| 0": "-0 ₺" yazmasın */
-const tl = n => (S && S.ayar.gizle ? "••••" : nf.format(Math.round(+n||0) || 0)) + " ₺";
+const tl = n => nf.format(Math.round(+n||0) || 0) + " ₺";   /* "|| 0": "-0 ₺" yazmasın */
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const lc = s => String(s).toLocaleLowerCase("tr");
 const pad = n => String(n).padStart(2,"0");
@@ -282,7 +278,7 @@ const IK = {
 
 /* Kayıtlar yalnızca bu cihazda tutulur. Şifre ayrı bir anahtarda durur ve yedeğe girmez. */
 const ANAHTAR = "butcem-veri", K_YEDEK = "butcem-son-yedek", K_YEDEKSIZ = "butcem-yedeksiz", K_GORUNUM = "butcem-gorunum", K_SIFRE = "butcem-sifre";
-const SURUM = "7 Aralık 2026 (2)";   /* her değişiklikte güncelle: telefondaki kopyanın güncel olup olmadığı Ayarlar › Hakkında'da görünür */
+const SURUM = "7 Aralık 2026 (3)";   /* her değişiklikte güncelle: telefondaki kopyanın güncel olup olmadığı Ayarlar › Hakkında'da görünür */
 const oku = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
 const koy = (k, v) => { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} };
 
@@ -344,7 +340,6 @@ const norm = d => {
     ayar: { tampon: Math.max(0, sayi(ayar.tampon) || 0), kartGun,
       renk: RENKLER[ayar.renk] ? ayar.renk : "gul",
       gorunum: ["oto","acik","koyu"].includes(ayar.gorunum) ? ayar.gorunum : "oto",
-      gizle: ayar.gizle === true,
       hatirlat: ["hafta","ay","yok"].includes(ayar.hatirlat) ? ayar.hatirlat : "ay",
       kategoriler: kat, yontemler: yon },
     gelirler: a(d.gelirler, "gelir"), giderler, taksitler: a(d.taksitler), yatirimlar: a(d.yatirimlar) };
@@ -425,27 +420,32 @@ function satirBasit(kind, x, ust, alt, ek, chip) {
     + '<span class="what"><b>'+esc(x.ad)+'</b><small>'+esc(alt)+'</small></span>'
     + '<span class="amt"><b>'+(x.tutar == null ? "–" : tl(x.tutar))+'</b>'+(chip ? '<em class="chip">'+esc(chip)+'</em>' : "")+'</span></button></li>';
 }
-const taksitSatir = t => satirBasit("taksitp", t, [gunVar(t) ? String(t.gun) : "–", "gün"], aralik(t) + (kartlar().length > 1 ? " · "+taksitKarti(t).ad : ""), null, aktifMi(t,V.ay) ? "Bu ay" : "");
+const taksitSatir = t => satirBasit("taksitp", t, [gunVar(t) ? String(t.gun) : "–", "gün"], aralik(t) + (kartlar().length > 1 ? " · "+taksitKarti(t).ad : ""), null, "");
 const yatSatir = y => satirBasit("yatirim", y, y.tarih ? [String(+y.tarih.slice(8,10)), KISA[+y.tarih.slice(5,7)-1]+" "+y.tarih.slice(2,4)] : ["–",""], [y.tur, y.nerede].filter(Boolean).join(" · ") || "Tarihsiz", null, "");
 const bars = list => { const max = Math.max(1, ...list.map(x => x[1])); return '<ul class="bars">'+list.map(([n,v]) => '<li><span>'+esc(n)+'</span><b>'+tl(v)+'</b><span class="iz"><span style="width:'+Math.max(2, v/max*100).toFixed(1)+'%"></span></span></li>').join("")+'</ul>'; };
 
+/* Üst bölüm her sekmede aynı boyda: ay, etiket ve tek rakam. */
 function ust(c) {
-  const full = V.tab === "ozet";
-  let lab, val, cls = "", not = "", tlink = true;
-  if (c.yapabilir >= 0) { lab = "Bu ay yatırım yapabileceğin"; val = tl(c.yapabilir); not = "Hesapta "+tl(c.tampon)+" bırakarak"; }
-  else if (c.yapabilir + c.tampon >= 0) { lab = "Bu ay yatırıma para kalmıyor"; val = tl(c.yapabilir + c.tampon); not = "Kalan para, hesapta kalsın dediğin "+tl(c.tampon)+"'nin altında"; }
-  else { lab = "Bu ay açık veriyorsun"; val = tl(-(c.yapabilir + c.tampon)); cls = " neg"; not = "Giderlerin hesabına gelenden fazla"; tlink = false; }
-  const top = c.odenen + c.bekleyen, pct = top > 0 ? Math.round(c.odenen / top * 100) : 0;
+  let lab, val, cls = "";
+  if (c.yapabilir >= 0) { lab = "Bu ay yatırım yapabileceğin"; val = tl(c.yapabilir); }
+  else if (c.yapabilir + c.tampon >= 0) { lab = "Bu ay yatırıma para kalmıyor"; val = tl(c.yapabilir + c.tampon); }
+  else { lab = "Bu ay açık veriyorsun"; val = tl(-(c.yapabilir + c.tampon)); cls = " neg"; }
   return '<div class="wrap"><div class="mrow">'
     + '<button class="ib" data-act="ay" data-n="-1" aria-label="Önceki ay">'+IK.sol+'</button>'
     + '<div class="mname"><b>'+ayEt(c.k)+'</b>'+(c.k !== BU_AY ? '<button class="today" data-act="bugun">Bu aya dön</button>' : "")+'</div>'
     + '<button class="ib" data-act="ay" data-n="1" aria-label="Sonraki ay">'+IK.ileri+'</button></div>'
-    + '<div class="fig'+cls+'"><span>'+lab+'</span><strong>'+val+'</strong>'
-    + (full ? (tlink ? '<button class="tlink" data-act="tampon">'+not+IK.kalem+'</button>' : '<small>'+not+'</small>') : "")+'</div>'
-    + (full ? '<div class="bar" role="img" aria-label="Hesaptan çıkacak paranın yüzde '+pct+' ödendi"><i style="width:'+pct+'%"></i></div>'
-      + '<div class="barlab"><span>Ödenen '+tl(c.odenen)+'</span><span>Bekleyen '+tl(c.bekleyen)+'</span></div>'
-      + '<dl class="trio"><div><dt>'+(c.nakitGelir ? "Hesaba ve nakit" : "Hesaba gelen")+'</dt><dd>'+tl(c.gelen)+'</dd></div><div><dt>Ödenen</dt><dd>'+tl(c.odenen)+'</dd></div><div><dt>Kalan</dt><dd>'+tl(c.kalan)+'</dd></div></dl>' : "")
-    + '</div>';
+    + '<div class="fig'+cls+'"><span>'+lab+'</span><strong>'+val+'</strong></div></div>';
+}
+/* Özet'in ilk kartı (eskiden üst bölümdeydi): hesapta kalan tutar, ödenen/bekleyen çubuğu, üç rakam. */
+function durumKarti(c) {
+  const not = c.yapabilir >= 0 ? "Hesapta "+tl(c.tampon)+" bırakarak" : c.yapabilir + c.tampon >= 0 ? "Kalan para, hesapta kalsın dediğin "+tl(c.tampon)+"'nin altında" : "";
+  const top = c.odenen + c.bekleyen, pct = top > 0 ? Math.round(c.odenen / top * 100) : 0;
+  return '<section class="pad ag"><div class="durum">'
+    + (not ? '<button class="tlink" data-act="tampon">'+not+IK.kalem+'</button>' : '<p class="not">Giderlerin hesabına gelenden fazla.</p>')
+    + '<div class="bar" role="img" aria-label="Hesaptan çıkacak paranın yüzde '+pct+' ödendi"><i style="width:'+pct+'%"></i></div>'
+    + '<div class="barlab"><span>Ödenen '+tl(c.odenen)+'</span><span>Bekleyen '+tl(c.bekleyen)+'</span></div>'
+    + '<dl class="trio"><div><dt>'+(c.nakitGelir ? "Hesaba ve nakit" : "Hesaba gelen")+'</dt><dd>'+tl(c.gelen)+'</dd></div><div><dt>Ödenen</dt><dd>'+tl(c.odenen)+'</dd></div><div><dt>Kalan</dt><dd>'+tl(c.kalan)+'</dd></div></dl>'
+    + '</div></section>';
 }
 const AYAR_BASLIK = { kategori: "Kategoriler", odeme: "Ödeme yöntemleri", yedek: "Yedek ayarları" };
 const ayarUst = () => '<div class="wrap"><div class="mrow">'
@@ -460,7 +460,8 @@ function ozet(c) {
   const sira = c.rows.filter(r => !r.odendi && r.tutar > 0), ilk = sira.slice(0,4);
   const grupla = f => { const m = {}; for (const x of c.gid) if (x.tutar > 0) m[f(x)] = (m[f(x)] || 0) + x.tutar; return Object.entries(m).sort((a,b) => b[1] - a[1]); };
   const kats = grupla(x => x.kategori || "Diğer"), yont = grupla(x => x.odeme);
-  return (yedekHatirlat() ? '<p class="hatir"><span>'+(S.ayar.hatirlat === "hafta" ? "Bir haftadır" : "Bir aydır")+' yedek almadın.</span><button class="link" data-act="yedek">Yedek al</button></p>' : "")
+  return durumKarti(c)
+    + (yedekHatirlat() ? '<p class="hatir"><span>'+(S.ayar.hatirlat === "hafta" ? "Bir haftadır" : "Bir aydır")+' yedek almadın.</span><button class="link" data-act="yedek">Yedek al</button></p>' : "")
     + (c.aySonu < 0 ? '<p class="alert">Bu ay giderlerin gelirinden '+tl(-c.aySonu)+' fazla.</p>' : "")
     + '<section class="pad"><div class="head2"><h2>Sıradaki ödemeler</h2>'+(sira.length > 4 ? '<button class="link" data-act="tab" data-v="gider" data-f="bekleyen">Tümü ('+sira.length+')</button>' : "")+'</div>'
     + '<ul class="list">'+(ilk.length ? ilk.map(satir).join("") : '<li class="empty">'+(c.k < BU_AY ? "Bu ayın bütün ödemeleri tamam." : "Bu ay bekleyen ödeme yok.")+'</li>')+'</ul></section>'
@@ -473,13 +474,16 @@ function giderler(c) {
   /* 0 ₺ olanlar ("Bu ay yok") ne ödendi ne bekliyor sayılır */
   const list = V.filtre === "bekleyen" ? c.rows.filter(r => !r.odendi && r.tutar > 0) : c.rows;
   const ok = c.rows.filter(r => r.odendi && r.tutar > 0).length, tumu = c.rows.filter(r => r.tutar > 0).length;
+  /* Taksitler: sadece bu ay süren görünür; diğerleri altta kapalı bölümde. */
+  const tAkt = S.taksitler.filter(t => aktifMi(t, c.k)), tDiger = S.taksitler.filter(t => !aktifMi(t, c.k)).sort((a,b) => (b.bas || "").localeCompare(a.bas || ""));
   return '<section class="pad"><div class="head2"><h2>Giderler</h2><p>'+tl(c.toplamGider)+' · '+ok+' ödendi · '+(tumu - ok)+' bekliyor</p></div>'
     + '<div class="seg"><button data-act="filtre" data-v="hepsi" aria-pressed="'+(V.filtre === "hepsi")+'">Hepsi</button><button data-act="filtre" data-v="bekleyen" aria-pressed="'+(V.filtre === "bekleyen")+'">Bekleyenler</button></div>'
     + '<ul class="list">'+(list.length ? list.map(satir).join("") : '<li class="empty">'+(V.filtre === "bekleyen" ? "Bekleyen gider yok." : "Bu ay gider yok.")+'</li>')+'</ul>'
     + '<button class="add" data-act="yeni" data-k="gider">+ Gider ekle</button></section>'
     + '<section class="pad" id="taksit"><div class="head2"><h2>Taksit planı</h2><p>Kartla taksitli aldıkların</p></div>'
-    + '<ul class="list">'+(S.taksitler.length ? S.taksitler.map(taksitSatir).join("") : '<li class="empty">Taksit yok.</li>')+'</ul>'
-    + '<button class="add" data-act="yeni" data-k="taksitp">+ Taksit ekle</button></section>';
+    + '<ul class="list">'+(tAkt.length ? tAkt.map(taksitSatir).join("") : '<li class="empty">Bu ay taksit yok.</li>')+'</ul>'
+    + '<button class="add" data-act="yeni" data-k="taksitp">+ Taksit ekle</button></section>'
+    + (tDiger.length ? '<section class="pad"><details><summary>Diğer aylardaki taksitler ('+tDiger.length+')</summary><ul class="list">'+tDiger.map(taksitSatir).join("")+'</ul></details></section>' : "");
 }
 
 function gelir(c) {
@@ -495,7 +499,7 @@ function gelir(c) {
 function yatirim(c) {
   const t = c.yapabilir;
   const duz = c.duzenli.map(x => satirBasit("gider", x, [gunVar(x) ? String(x.gun) : "Ay", gunVar(x) ? "her ay" : "boyu"], "Giderler'den · "+x.odeme, null, ""));
-  const tum = S.yatirimlar.slice().sort((a,b) => (b.tarih || "").localeCompare(a.tarih || ""));
+  const tarihsiz = S.yatirimlar.filter(y => !y.tarih);   /* eski kayıtlarda kalmış olabilir; hiçbir aya girmez */
   return '<section class="pad"><div class="head2"><h2>'+ayAd(c.k)+' hesabı</h2></div><ul class="calc">'
     + '<li><span>Hesabına gelen</span><b>'+tl(c.hesaba)+'</b></li>'
     + (c.nakitGelir ? '<li><span>Nakit gelen</span><b>+'+tl(c.nakitGelir)+'</b></li>' : "")
@@ -506,10 +510,10 @@ function yatirim(c) {
     + '<li class="tot'+(t < 0 ? " negt" : "")+'"><span>'+(t >= 0 ? "Yatırım yapabileceğin" : "Yatırıma kalan")+'</span><b>'+tl(t)+'</b></li></ul></section>'
     + '<section class="pad"><div class="head2"><h2>Bu ay yatırıma giden</h2><p>'+tl(c.yatirimaGiden)+'</p></div>'
     + '<ul class="list">'+(duz.join("") + c.ekstra.map(yatSatir).join("") || '<li class="empty">Bu ay yatırım yok.</li>')+'</ul>'
-    + '<p class="hint" style="margin-top:8px">BES ve Fon gibi düzenli ödemeler Giderler\'den, kategorisi "Yatırım / Birikim" olanlardan gelir.</p></section>'
-    + '<section class="pad"><div class="head2"><h2>Yatırımlarım</h2><p>Ekstra yaptıkların</p></div>'
-    + '<ul class="list">'+(tum.length ? tum.map(yatSatir).join("") : '<li class="empty">Henüz ekstra yatırım yok.</li>')+'</ul>'
-    + '<button class="add" data-act="yeni" data-k="yatirim">+ Yatırım ekle</button></section>';
+    + '<button class="add" data-act="yeni" data-k="yatirim">+ Yatırım ekle</button>'
+    + '<p class="hint" style="margin-top:10px">BES ve Fon gibi düzenli ödemeler Giderler\'den, kategorisi "Yatırım / Birikim" olanlardan gelir.</p></section>'
+    + (tarihsiz.length ? '<section class="pad"><details><summary>Tarihsiz yatırımlar ('+tarihsiz.length+')</summary><ul class="list">'+tarihsiz.map(yatSatir).join("")+'</ul>'
+      + '<p class="hint" style="margin-top:8px">Bunlar hiçbir ayın hesabına girmiyor. Açıp tarih eklersen o aya geçer.</p></details></section>' : "");
 }
 
 /* ---------- Ayarlar ---------- */
@@ -526,8 +530,7 @@ function ayarlar() {
   return grup("Görünüm", seg("gorunum", [["acik","Açık"],["koyu","Koyu"],["oto","Telefona göre"]], A.gorunum))
     + grup("Renk", '<div class="renkler">'+Object.entries(RENKLER).map(([k,[ad,c1,c2]]) => '<button data-act="renk" data-v="'+k+'" aria-pressed="'+(A.renk === k)+'" style="--s1:'+c1+';--s2:'+c2+'"><i>'+(A.renk === k ? IK.tik : "")+'</i>'+ad+'</button>').join("")+'</div>')
     + grup("Kayıtlar", '<ul class="ayl">'+ar("asayfa","kategori","Kategoriler", A.kategoriler.length+" kategori")+ar("asayfa","odeme","Ödeme yöntemleri", A.yontemler.length+" yöntem")+'</ul>')
-    + grup("Gizlilik", '<ul class="ayl"><li><button class="ar" role="switch" aria-checked="'+A.gizle+'" data-act="gizle"><span>Tutarları gizle<small>Rakamlar •••• olarak görünür</small></span><i class="anah"></i></button></li>'
-      + ar("sifre", "", "Uygulama şifresi", sifreVar() ? "Açık" : "Kapalı", "Açarken 4 haneli şifre sorulur")+'</ul>')
+    + grup("Gizlilik", '<ul class="ayl">'+ar("sifre", "", "Uygulama şifresi", sifreVar() ? "Açık" : "Kapalı", "Açarken 4 haneli şifre sorulur")+'</ul>')
     + grup("Yedek", '<ul class="ayl">'+ar("asayfa","yedek","Yedek ayarları", son ? kisaTarih(son) : "Yedek yok", "Yedek al, yedekten yükle, hatırlatma")+'</ul>')
     + grup("", '<ul class="ayl"><li><button class="ar tehlike" data-act="hepsiniSil">Tüm verileri sil</button></li></ul>')
     + grup("Hakkında", '<ul class="ayl">'+arSabit("Sürüm", "", SURUM)+'</ul><p class="not">Kayıtların sadece bu telefonda duruyor, internete gönderilmiyor. Telefon değiştirirsen yedek dosyanla taşıyabilirsin.</p>')
@@ -592,7 +595,7 @@ function ciz() {
   if (V.tab === "ayarlar") { $("#top").className = ""; $("#top").innerHTML = ayarUst(); $("#main").innerHTML = ayarlar(); }
   else {
     const c = hesap(V.ay);
-    $("#top").className = V.tab === "ozet" ? "full" : "";
+    $("#top").className = "";
     $("#top").innerHTML = ust(c);
     $("#main").innerHTML = V.tab === "gider" ? giderler(c) : V.tab === "gelir" ? gelir(c) : V.tab === "yatirim" ? yatirim(c) : ozet(c);
   }
@@ -610,26 +613,33 @@ const liste2 = (ad, ops, val) => '<select name="'+ad+'">'+(ops.includes(val) || 
 const baslik = t => '<div class="sh"><h3>'+t+'</h3><button type="button" class="x" data-act="close" aria-label="Kapat">×</button></div>';
 const altButon = (k, x) => '<div class="acts">'+(x && x.id ? '<button type="button" class="del" data-act="sil" data-k="'+k+'" data-id="'+esc(x.id)+'">Sil</button>' : "")+'<button class="save">Kaydet</button></div>';
 const aylar = x => '<div class="two">'+alan("Başlangıç ayı", '<input type="month" name="bas" value="'+esc(x.bas || "")+'">')+alan("Bitiş ayı", '<input type="month" name="bit" value="'+esc(x.bit || "")+'">')+'</div>';
+/* Gider ve gelirde hangi aylar: sadece bakılan ay, her ay (süresiz) ya da belirli aylar.
+   Başlangıç/bitiş kutuları yalnızca "Belirli aylar" seçilince görünür. */
+const donemi = x => !x.bas && !x.bit ? "her" : x.bas && x.bas === x.bit && x.bas === V.ay ? "bu" : "belirli";
+const aySecim = x => { const d = donemi(x);
+  return secenek(["donem","Hangi aylar"], [["bu","Sadece "+ayAd(V.ay)],["her","Her ay"],["belirli","Belirli aylar"]], d)
+    + '<div class="aralik"'+(d === "belirli" ? "" : " hidden")+'>'+aylar({ bas: x.bas || V.ay, bit: x.bit })
+    + '<p class="hint">Bitiş ayını boş bırakırsan başlangıçtan itibaren her ay sürer.</p></div>'; };
 const gunAlani = (ad, val) => alan(ad, '<input name="gun" type="number" inputmode="numeric" min="1" max="31" value="'+(val || "")+'">');
 
 function form(k, x) {
   const yeni = !x;
-  if (k === "gider") { const K0 = S.ayar.kategoriler; x = x || { ad: "", tutar: null, gun: null, odeme: "Hesaptan", kategori: K0.includes("Fatura") ? "Fatura" : K0[0] };
+  if (k === "gider") { const K0 = S.ayar.kategoriler; x = x || { ad: "", tutar: null, gun: null, odeme: "Hesaptan", kategori: K0.includes("Fatura") ? "Fatura" : K0[0], bas: V.ay, bit: V.ay };
     return '<form data-form="gider" data-id="'+esc(yeni ? "" : x.id)+'" novalidate>'+baslik(yeni ? "Yeni gider" : "Gideri düzenle")
       + alan("Ne", '<input name="ad" maxlength="60" autocomplete="off" value="'+esc(x.ad)+'" placeholder="Örn. Elektrik">')
       + '<div class="two">'+alan("Tutar (₺)", '<input name="tutar" inputmode="decimal" autocomplete="off" value="'+esc(sayiYaz(yeni ? x.tutar : tutarAy(x, V.ay)))+'" placeholder="0">')
       + alan("Ayın kaçı", '<input name="gun" type="number" inputmode="numeric" min="1" max="31" value="'+(gunVar(x) ? x.gun : "")+'" placeholder="Ay boyu">')+'</div>'
       + (!yeni && tutarAy(x, V.ay) !== x.tutar ? '<p class="hint">Bu tutar sadece '+ayAd(V.ay)+' için. Normalde her ay '+tl(x.tutar)+'.</p>' : "")
       + '<p class="hint">Gün boş kalırsa ay boyu sayılır, ay sonunda ödenmiş olur.</p>'
-      + secenek(["odeme","Nasıl ödeniyor"], S.ayar.yontemler.map(y => y.ad), x.odeme) + alan("Kategori", liste2("kategori", K0, x.kategori)) + aylar(x)
-      + '<p class="hint">Ay alanları boşsa her ay geçerli.</p>'+altButon("gider", yeni ? null : x)+'</form>'; }
+      + secenek(["odeme","Nasıl ödeniyor"], S.ayar.yontemler.map(y => y.ad), x.odeme) + alan("Kategori", liste2("kategori", K0, x.kategori)) + aySecim(x)
+      + altButon("gider", yeni ? null : x)+'</form>'; }
   if (k === "gelir") { x = x || { ad: "", tutar: null, gun: null, nereye: "Hesaba", bas: V.ay, bit: V.ay };
     return '<form data-form="gelir" data-id="'+esc(yeni ? "" : x.id)+'" novalidate>'+baslik(yeni ? "Yeni gelir" : "Geliri düzenle")
       + alan("Ne", '<input name="ad" maxlength="60" autocomplete="off" value="'+esc(x.ad)+'" placeholder="Örn. Aralık maaşı">')
       + '<div class="two">'+alan("Tutar (₺)", '<input name="tutar" inputmode="decimal" autocomplete="off" value="'+esc(sayiYaz(x.tutar))+'" placeholder="0">')
       + alan("Ayın kaçı", '<input name="gun" type="number" inputmode="numeric" min="1" max="31" value="'+(gunVar(x) ? x.gun : "")+'" placeholder="İsteğe bağlı">')+'</div>'
-      + secenek(["nereye","Nereye geliyor"], nereyeler(), x.nereye) + aylar(x)
-      + '<p class="hint">Tek seferlik gelirde iki aya da aynı ayı yaz. Her ay gelen için bitişi boş bırak.</p>'+altButon("gelir", yeni ? null : x)+'</form>'; }
+      + secenek(["nereye","Nereye geliyor"], nereyeler(), x.nereye) + aySecim(x)
+      + altButon("gelir", yeni ? null : x)+'</form>'; }
   if (k === "taksitp") { const kl = kartlar(); x = x || { ad: "", tutar: null, gun: anaKart().gun, bas: V.ay, bit: V.ay };
     return '<form data-form="taksitp" data-id="'+esc(yeni ? "" : x.id)+'" novalidate>'+baslik(yeni ? "Yeni taksit" : "Taksidi düzenle")
       + alan("Ne", '<input name="ad" maxlength="60" autocomplete="off" value="'+esc(x.ad)+'" placeholder="Örn. Telefon taksitleri">')
@@ -643,7 +653,7 @@ function form(k, x) {
       + '<div class="two">'+alan("Tür", liste2("tur", TURLER, x.tur))+alan("Tutar (₺)", '<input name="tutar" inputmode="decimal" autocomplete="off" value="'+esc(sayiYaz(x.tutar))+'" placeholder="0">')+'</div>'
       + alan("Tarih", '<input type="date" name="tarih" value="'+esc(x.tarih || "")+'">')
       + '<div class="two">'+alan("Nerede", '<input name="nerede" maxlength="40" value="'+esc(x.nerede || "")+'" placeholder="Örn. banka">')+alan("Not", '<input name="not" maxlength="80" value="'+esc(x.not || "")+'">')+'</div>'
-      + '<p class="hint">Tarihi olan yatırım, o ayın yatırım yapabileceğin tutarından düşülür.</p>'+altButon("yatirim", yeni ? null : x)+'</form>'; }
+      + '<p class="hint">Yatırım, tarihindeki ayda görünür ve o ayın yatırım yapabileceğin tutarından düşülür.</p>'+altButon("yatirim", yeni ? null : x)+'</form>'; }
   if (k === "tampon") return '<form data-form="tampon" novalidate>'+baslik("Hesapta kalsın")
       + alan("Her ay hesapta kalsın (₺)", '<input name="tampon" inputmode="decimal" autocomplete="off" value="'+esc(sayiYaz(S.ayar.tampon))+'">')
       + '<p class="hint">Yatırım yapabileceğin tutar hesaplanırken bu kadar para hesapta bırakılır. İstemiyorsan 0 yaz.</p><div class="acts"><button class="save">Kaydet</button></div></form>';
@@ -739,7 +749,14 @@ function kaydet(f) {
     if (tip !== "yatirim" && (tutar == null || tutar < 0)) return uyar(f, "tutar", "Tutarı sayı olarak yaz");
     if (tip === "yatirim" && al("tutar") && (tutar == null || tutar < 0)) return uyar(f, "tutar", "Tutarı sayı olarak yaz");
     if (al("gun") && !(gun >= 1 && gun <= 31)) return uyar(f, "gun", "1 ile 31 arasında bir gün yaz");
-    const bas = al("bas") || null, bit = al("bit") || null;
+    if (tip === "yatirim" && !TARIH_RE.test(al("tarih"))) return uyar(f, "tarih", "Tarihi seç");
+    let bas = al("bas") || null, bit = al("bit") || null;
+    if (fd.has("donem")) {   /* gider ve gelir: Sadece bu ay / Her ay / Belirli aylar */
+      const d = al("donem");
+      if (d === "bu") bas = bit = V.ay;
+      else if (d === "her") bas = bit = null;
+      else if (!bas) return uyar(f, "bas", "Başlangıç ayını seç");
+    }
     if (bas && bit && bit < bas) return uyar(f, "bit", "Bitiş, başlangıçtan önce olamaz");
     const g = gun >= 1 && gun <= 31 ? gun : null;
     if (tip === "gider") {
@@ -761,6 +778,9 @@ function kaydet(f) {
     if (tip === "gelir") ekleVeyaGuncelle(S.gelirler, id, { ad, tutar, gun: g, nereye: al("nereye") || "Hesaba", bas, bit });
     if (tip === "taksitp") ekleVeyaGuncelle(S.taksitler, id, { ad, tutar, gun: g, bas, bit, ...(fd.has("kart") ? { kart: al("kart") } : {}) });
     if (tip === "yatirim") ekleVeyaGuncelle(S.yatirimlar, id, { ad, tur: al("tur") || "Diğer", tutar: tutar, tarih: al("tarih") || null, nerede: al("nerede"), not: al("not") });
+    /* Kayıt bakılan ayda görünmeyecekse nereye gittiği söylensin */
+    if ((tip === "gider" || tip === "gelir") && !aktifMi({ bas, bit }, V.ay)) mesaj = "Kaydedildi · seçtiğin aylarda görünecek";
+    if (tip === "yatirim" && al("tarih").slice(0,7) !== V.ay) mesaj = ayEt(al("tarih").slice(0,7)) + " ayına kaydedildi";
   }
   const ok = yaz(); sheetKapa(); ciz(); if (ok) toast(mesaj);
 }
@@ -944,7 +964,6 @@ document.addEventListener("click", e => {
   /* Ayarlar */
   if (a === "asayfa") { V.ayarSayfa = b.dataset.v || null; ciz(); window.scrollTo(0,0); return; }
   if (a === "renk" || a === "gorunum" || a === "hatirlat") { S.ayar[a] = b.dataset.v; yaz(); ciz(); return; }
-  if (a === "gizle") { S.ayar.gizle = !S.ayar.gizle; yaz(); ciz(); return; }
   if (a === "kat") return sheetAc(form("kategori", b.dataset.v || null));
   if (a === "yon") return sheetAc(form("yontem", b.dataset.v ? yontemBul(b.dataset.v) : null));
   if (a === "sifre") {
@@ -983,7 +1002,11 @@ document.addEventListener("click", e => {
 });
 document.addEventListener("submit", e => { const f = e.target.closest("form[data-form]"); if (!f) return; e.preventDefault(); if (S) kaydet(f); });
 /* Ödeme yöntemi türü değişince "son ödeme günü" alanı yalnızca kredi kartında görünsün. */
-document.addEventListener("change", e => { const t = e.target; if (t.name === "tur" && t.type === "radio") { const g = t.form && t.form.querySelector(".kgun"); if (g) g.hidden = t.value !== "kart"; } });
+document.addEventListener("change", e => {
+  const t = e.target; if (t.type !== "radio" || !t.form) return;
+  if (t.name === "tur") { const g = t.form.querySelector(".kgun"); if (g) g.hidden = t.value !== "kart"; }
+  if (t.name === "donem") { const g = t.form.querySelector(".aralik"); if (g) g.hidden = t.value !== "belirli"; }   /* ay kutuları sadece "Belirli aylar"da */
+});
 document.addEventListener("keydown", e => {
   if (K) { if (/^\d$/.test(e.key)) tus(e.key); else if (e.key === "Backspace") tus("sil"); else if (e.key === "Escape" && K.mod !== "ac") kilitKapa(); return; }
   if (e.key === "Escape" && !$("#sheetWrap").hidden) sheetKapa();
