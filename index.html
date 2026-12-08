@@ -225,10 +225,23 @@ h3{font:700 19px/1.2 var(--fd);margin:0}
 .dkart[open]>summary .deg svg{transform:rotate(90deg)}
 .dkart[open]>summary{border-bottom:1px solid var(--line)}
 .dkart>.list{background:none;border-radius:0}
-.state{padding:48px max(6vw,20px);text-align:center;color:var(--mute);max-width:520px;margin:0 auto}
-.state h2{color:var(--ink);margin-bottom:8px}
-.state .save{margin-top:16px;padding:0 24px}
-.state .link{display:block;margin:10px auto 0}
+/* Kayıt yokken (ilk açılış, yükleniyor, kayıt okunamadı): açılış ekranıyla aynı zemin ve halkalar, ortada simge, altta cam düğmeler.
+   Sayfanın üstünde, ama "Yedeği yükle" penceresinin (z-index 20), şifre ekranının ve bildirimin altında kalır. */
+.giris{position:fixed;inset:0;z-index:10;overflow:auto;isolation:isolate;background:radial-gradient(120% 70% at 100% 0%,var(--g2) 0%,var(--g) 62%);color:#fff;text-align:center}
+.giris::before{content:"";position:fixed;z-index:-1;pointer-events:none;width:520px;height:520px;right:-260px;top:-170px;border-radius:50%;
+  background:repeating-radial-gradient(circle,transparent 0 25px,rgba(255,255,255,.08) 25px 26px);
+  -webkit-mask-image:radial-gradient(circle,#000 0,#000 40%,transparent 70%);mask-image:radial-gradient(circle,#000 0,#000 40%,transparent 70%)}
+.gic{min-height:100%;max-width:420px;margin:0 auto;display:flex;flex-direction:column;align-items:center;padding:calc(env(safe-area-inset-top) + 24px) 24px calc(env(safe-area-inset-bottom) + 28px)}
+.giris .orta{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 0}
+.giris img{width:108px;height:108px;border-radius:24px;margin-bottom:26px;box-shadow:0 14px 34px -10px rgba(0,0,0,.45)}
+.gust{margin:0 0 4px;color:var(--lime);font-weight:600;font-size:15px}
+.giris h1{margin:0;font:700 34px/1.1 var(--fd);letter-spacing:-.01em}
+.gyazi{margin:12px auto 0;max-width:300px;color:rgba(255,255,255,.85);font-size:15px;line-height:1.5;text-wrap:balance}
+.galt{width:100%;max-width:330px;display:flex;flex-direction:column;gap:12px}
+.gbtn{min-height:54px;border-radius:99px;font-weight:700;font-size:16px;color:#fff;
+  background:linear-gradient(225deg,rgba(255,255,255,.26) 0%,rgba(255,255,255,.08) 75%);border:1px solid rgba(255,255,255,.28);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 12px 26px -14px rgba(0,0,0,.45)}
+.gbtn.ikinci{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.18);box-shadow:none}
 /* Ayarlar: gruplanmış satırlar ve renk seçimi */
 .ayl{list-style:none;margin:0;padding:4px 18px}
 .ar{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:58px;padding:10px 0;border:0;border-bottom:1px solid var(--line);background:none;text-align:left;font-weight:600}
@@ -309,9 +322,9 @@ h3{font:700 19px/1.2 var(--fd);margin:0}
 @keyframes salla{20%,60%{transform:translateX(-10px)}40%,80%{transform:translateX(10px)}}
 .gizli{position:fixed;left:-200px;top:0;width:1px;height:1px;opacity:0}
 /* Dokununca: satırlar hafif solar, düğmeler hafifçe küçülüp yaylanarak geri gelir */
-.add,.save,.del,.link,.ib,.today,#nav button,.seg>button,.ar,.renkler button,.tus button,.kdel,.turb,.x{transition:transform .32s cubic-bezier(.34,1.56,.64,1),opacity .2s}
+.add,.save,.del,.link,.ib,.today,#nav button,.seg>button,.ar,.renkler button,.tus button,.kdel,.turb,.x,.gbtn{transition:transform .32s cubic-bezier(.34,1.56,.64,1),opacity .2s}
 .row:active,.dkart>summary:active{opacity:.6}
-.add:active,.save:active,.del:active,.link:active,.ib:active,.today:active,#nav button:active,.seg>button:active,.ar:active,.renkler button:active,.tus button:active,.kdel:active,.turb:active,.x:active{opacity:.75;transform:scale(.95);transition:transform .08s ease-out,opacity .08s}
+.add:active,.save:active,.del:active,.link:active,.ib:active,.today:active,#nav button:active,.seg>button:active,.ar:active,.renkler button:active,.tus button:active,.kdel:active,.turb:active,.x:active,.gbtn:active{opacity:.75;transform:scale(.95);transition:transform .08s ease-out,opacity .08s}
 /* Sayfa geçişleri: sekme değişince içerik süzülerek, ay değişince yana kayarak, Ayarlar alt sayfası sağdan gelir */
 @keyframes gSekme{from{opacity:0;transform:translateY(14px)}}
 @keyframes gSol{from{opacity:0}}
@@ -333,7 +346,7 @@ h3{font:700 19px/1.2 var(--fd);margin:0}
 <body>
 <div id="serit" inert aria-hidden="true"></div>
 <header id="top"><div class="wrap"><div class="mrow"><span></span><div class="mname"><b>Bütçem</b></div><span></span></div></div></header>
-<main id="main"><div class="state"><h2>Yükleniyor</h2></div></main>
+<main id="main"><div class="giris"><div class="gic"><div class="orta"><img src="icon-512.png" alt="" width="108" height="108"><h1>Bütçem</h1></div></div></div></main>
 <nav id="nav" hidden aria-label="Bölümler">
  <button data-act="tab" data-v="gelir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="M7.5 10.5L12 15l4.5-4.5"/><path d="M4 19h16"/></svg>Gelir</button>
  <button data-act="tab" data-v="gider"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4.5 6h.01M4.5 12h.01M4.5 18h.01" stroke-width="3"/></svg>Giderler</button>
@@ -429,7 +442,7 @@ const katIkon = k =>'<svg viewBox="0 0 24 24" width="19" height="19" fill="none"
 
 /* Kayıtlar yalnızca bu cihazda tutulur. Şifre ayrı bir anahtarda durur ve yedeğe girmez. */
 const ANAHTAR = "butcem-veri", K_YEDEK = "butcem-son-yedek", K_YEDEKSIZ = "butcem-yedeksiz", K_GORUNUM = "butcem-gorunum", K_SIFRE = "butcem-sifre";
-const SURUM = "8 Aralık 2026 (38)";   /* her değişiklikte güncelle: telefondaki kopyanın güncel olup olmadığı Ayarlar › Hakkında'da görünür */
+const SURUM = "8 Aralık 2026 (39)";   /* her değişiklikte güncelle: telefondaki kopyanın güncel olup olmadığı Ayarlar › Hakkında'da görünür */
 const oku = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
 const koy = (k, v) => { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} };
 
@@ -879,15 +892,16 @@ function yedekSayfa() {
 
 function durumHTML() {
   const m = {
-    yukleniyor: ["Yükleniyor", ""],
-    bos: ["Hoş geldin", "Kayıtların sadece bu telefonda tutulur. Yedek dosyanı yükleyerek başla ya da boş bir bütçe aç."],
-    hata: ["Kayıtlar okunamadı", "Telefondaki kayıtlar bozulmuş görünüyor. Son yedeğini yükleyebilirsin."],
-    depoYok: ["Kayıt tutulamıyor", "Bu tarayıcı, uygulamanın telefona kayıt tutmasına izin vermiyor. Sayfayı Safari'de aç ve ana ekrana ekle."]
+    yukleniyor: ["", ""],
+    bos: ["Hoş geldin", "Kayıtların sadece bu cihazda tutulur. Yedek dosyanı yükleyerek başla ya da boş bir bütçe aç."],
+    hata: ["Kayıtlar okunamadı", "Bu cihazdaki kayıtlar bozulmuş görünüyor. Son yedeğini yükleyebilirsin."],
+    depoYok: ["Kayıt tutulamıyor", "Bu tarayıcı, uygulamanın bu cihaza kayıt tutmasına izin vermiyor. Sayfayı Safari'de aç ve ana ekrana ekle."]
   }[durum] || ["", ""];
-  return '<div class="state"><h2>'+m[0]+'</h2>'+(m[1] ? '<p>'+m[1]+'</p>' : "")
-    + (durum === "bos" || durum === "hata" ? '<button class="save" data-act="yukle">Yedekten yükle</button>' : "")
-    + (durum === "bos" ? '<button class="link" data-act="bos">Boş başla</button>' : "")
-    + '</div>';
+  return '<div class="giris"><div class="gic"><div class="orta"><img src="icon-512.png" alt="" width="108" height="108">'
+    + (m[0] ? '<p class="gust">'+m[0]+'</p>' : "") + '<h1>Bütçem</h1>' + (m[1] ? '<p class="gyazi">'+m[1]+'</p>' : "") + '</div>'
+    + (durum === "bos" || durum === "hata" ? '<div class="galt"><button class="gbtn" data-act="yukle">Yedekten yükle</button>'
+      + (durum === "bos" ? '<button class="gbtn ikinci" data-act="bos">Boş başla</button>' : "") + '</div>' : "")
+    + '</div></div>';
 }
 
 /* Seçilen renk ve görünümü sayfaya uygular. */
@@ -904,7 +918,9 @@ function ciz() {
   $("#nav").hidden = !hazir;
   if (!hazir) {
     $("#top").className = ""; $("#top").innerHTML = '<div class="wrap"><div class="mrow"><span></span><div class="mname"><b>Bütçem</b></div><span></span></div></div>';
-    $("#main").innerHTML = durumHTML(); $("#serit").innerHTML = ""; seritAyarla(); cizgiAyarla(); return;
+    $("#main").innerHTML = durumHTML(); $("#serit").innerHTML = ""; seritAyarla(); cizgiAyarla();
+    gecis = null; gecisOynat();   /* süren sayfa geçişi durur: kayan #main içinde karşılama ekranı tam boy açılmaz */
+    return;
   }
   if (V.tab === "ayarlar") { $("#top").className = ""; $("#top").innerHTML = ayarUst(); $("#serit").innerHTML = serit(); $("#main").innerHTML = ayarlar(); }
   else {
@@ -1416,7 +1432,8 @@ document.addEventListener("touchstart", () => { kayabilir = cizgiAyarla(); }, { 
 document.addEventListener("touchmove", e => {
   if (e.touches && e.touches.length > 1) return e.preventDefault();
   const t = e.target;
-  if (!kayabilir && !(t && t.closest && t.closest("#sheetWrap, #kilit"))) e.preventDefault();
+  const g = t && t.closest && t.closest(".giris");   /* karşılama ekranı küçük/yan çevrilmiş ekrana sığmıyorsa kendi içinde kayar */
+  if (!kayabilir && !(t && t.closest && t.closest("#sheetWrap, #kilit")) && !(g && g.scrollHeight > g.clientHeight)) e.preventDefault();
 }, { passive: false });
 
 /* Kaydırma hareketleri */
