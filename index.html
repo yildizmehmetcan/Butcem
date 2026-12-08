@@ -265,13 +265,13 @@ h3{font:700 19px/1.2 var(--fd);margin:0}
 .pw{position:fixed;inset:0;z-index:20}
 .pw.cik{z-index:19;pointer-events:none}   /* kapanan pencerenin kopyası, yenisinin altında kalır */
 .scrim{position:absolute;inset:0;background:rgba(0,0,0,.45)}
-.pw .scrim{animation:sol .3s ease-out}
-.pn{position:absolute;left:0;right:0;bottom:0;max-height:92vh;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;background:var(--card);border-radius:34px 34px 0 0;padding:4px max(4vw,16px) calc(20px + env(safe-area-inset-bottom));max-width:640px;margin:0 auto;animation:up .46s cubic-bezier(.32,.72,0,1)}
+.pw .scrim{animation:sol calc(.3s * var(--hiz)) ease-out}
+.pn{position:absolute;left:0;right:0;bottom:0;max-height:92vh;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;background:var(--card);border-radius:34px 34px 0 0;padding:4px max(4vw,16px) calc(20px + env(safe-area-inset-bottom));max-width:640px;margin:0 auto;animation:up calc(.46s * var(--hiz)) cubic-bezier(.32,.72,0,1)}
 .pn>p{margin:6px 0}
 .pn:focus{outline:none}
 .pn::before{content:"";display:block;width:38px;height:5px;border-radius:3px;background:light-dark(#d3dcd8,#2c3a34);margin:6px auto 0}
-.pw.cik .pn{animation:in .3s cubic-bezier(.4,0,.9,.5) forwards}
-.pw.cik .scrim{animation:solk .3s ease-in forwards}
+.pw.cik .pn{animation:in calc(.3s * var(--hiz)) cubic-bezier(.4,0,.9,.5) forwards}
+.pw.cik .scrim{animation:solk calc(.3s * var(--hiz)) ease-in forwards}
 @keyframes up{from{transform:translateY(100%)}}
 @keyframes in{to{transform:translateY(100%)}}
 @keyframes sol{from{opacity:0}}
@@ -325,6 +325,8 @@ h3{font:700 19px/1.2 var(--fd);margin:0}
 .add,.save,.del,.link,.ib,.today,#nav button,.seg>button,.ar,.renkler button,.tus button,.kdel,.turb,.x,.gbtn{transition:transform .32s cubic-bezier(.34,1.56,.64,1),opacity .2s}
 .row:active,.dkart>summary:active{opacity:.6}
 .add:active,.save:active,.del:active,.link:active,.ib:active,.today:active,#nav button:active,.seg>button:active,.ar:active,.renkler button:active,.tus button:active,.kdel:active,.turb:active,.x:active,.gbtn:active{opacity:.75;transform:scale(.95);transition:transform .08s ease-out,opacity .08s}
+/* Geçişlerin hızı tek yerden: 1 = ilk hâli (yaklaşık üçte bir saniye), büyüdükçe yavaşlar. Pencereler ve sayfa geçişleri buna bağlı; düğmeye basma tepkisi bağlı değil. */
+:root{--hiz:1.5}
 /* Sayfa geçişleri: sekme değişince içerik süzülerek, ay değişince yana kayarak, Ayarlar alt sayfası sağdan gelir */
 @keyframes gSekme{from{opacity:0;transform:translateY(14px)}}
 @keyframes gSol{from{opacity:0}}
@@ -332,12 +334,12 @@ h3{font:700 19px/1.2 var(--fd);margin:0}
 @keyframes gGeri{from{opacity:0;transform:translateX(-34px)}}
 @keyframes gAlt{from{opacity:0;transform:translateX(64px)}}
 @keyframes gUst{from{opacity:0;transform:translateX(-64px)}}
-#main[data-g=sekme]{animation:gSekme .36s cubic-bezier(.2,.8,.2,1)}
-#top[data-g=sekme] .wrap>:not(.mrow),#top[data-g=alt] .wrap>*,#top[data-g=ust] .wrap>*,#main[data-g=filtre] .list{animation:gSol .3s ease-out}
-#main[data-g=ileri],#top[data-g=ileri] .wrap>:not(.mrow){animation:gIleri .34s cubic-bezier(.2,.8,.2,1)}
-#main[data-g=geri],#top[data-g=geri] .wrap>:not(.mrow){animation:gGeri .34s cubic-bezier(.2,.8,.2,1)}
-#main[data-g=alt]{animation:gAlt .38s cubic-bezier(.32,.72,0,1)}
-#main[data-g=ust]{animation:gUst .38s cubic-bezier(.32,.72,0,1)}
+#main[data-g=sekme]{animation:gSekme calc(.36s * var(--hiz)) cubic-bezier(.2,.8,.2,1)}
+#top[data-g=sekme] .wrap>:not(.mrow),#top[data-g=alt] .wrap>*,#top[data-g=ust] .wrap>*,#main[data-g=filtre] .list{animation:gSol calc(.3s * var(--hiz)) ease-out}
+#main[data-g=ileri],#top[data-g=ileri] .wrap>:not(.mrow){animation:gIleri calc(.34s * var(--hiz)) cubic-bezier(.2,.8,.2,1)}
+#main[data-g=geri],#top[data-g=geri] .wrap>:not(.mrow){animation:gGeri calc(.34s * var(--hiz)) cubic-bezier(.2,.8,.2,1)}
+#main[data-g=alt]{animation:gAlt calc(.38s * var(--hiz)) cubic-bezier(.32,.72,0,1)}
+#main[data-g=ust]{animation:gUst calc(.38s * var(--hiz)) cubic-bezier(.32,.72,0,1)}
 /* Telefonda "Hareketi azalt" açıksa geçişler kapalı */
 @media (prefers-reduced-motion:reduce){.pn,.pw .scrim,.salla,#main[data-g],#top[data-g] *,#main[data-g] .list{animation:none!important}.bar i{transition:none}}
 @media (min-width:700px){.pad{padding-top:30px}}
@@ -442,7 +444,7 @@ const katIkon = k =>'<svg viewBox="0 0 24 24" width="19" height="19" fill="none"
 
 /* Kayıtlar yalnızca bu cihazda tutulur. Şifre ayrı bir anahtarda durur ve yedeğe girmez. */
 const ANAHTAR = "butcem-veri", K_YEDEK = "butcem-son-yedek", K_YEDEKSIZ = "butcem-yedeksiz", K_GORUNUM = "butcem-gorunum", K_SIFRE = "butcem-sifre";
-const SURUM = "8 Aralık 2026 (39)";   /* her değişiklikte güncelle: telefondaki kopyanın güncel olup olmadığı Ayarlar › Hakkında'da görünür */
+const SURUM = "8 Aralık 2026 (41)";   /* her değişiklikte güncelle: telefondaki kopyanın güncel olup olmadığı Ayarlar › Hakkında'da görünür */
 const oku = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
 const koy = (k, v) => { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} };
 
@@ -627,7 +629,7 @@ const bosLi = (ik, yazi) => '<li class="empty bos"><svg viewBox="0 0 64 64" fill
 const bars = (list, ik) => { const max = Math.max(1, ...list.map(x => x[1])); return '<ul class="bars">'+list.map(([n,v]) => '<li><span'+(ik ? ' class="kn"><i class="kik k">'+katIkon(n)+'</i>' : '>')+esc(n)+'</span><b>'+tl(v)+'</b><span class="iz"><span style="width:'+Math.max(2, v/max*100).toFixed(1)+'%"></span></span></li>').join("")+'</ul>'; };
 
 /* Üst bölüm sekmeye göre: Gelir'de toplam gelir, Giderler'de toplam gider ve kalan ödeme,
-   Özet'te ödenen/bekleyen çubuğu ve üç rakam, Yatırım'da yatırım yapabileceğin tutar. */
+   Özet'te ödenen/bekleyen çubuğu ve üç rakam, Yatırım'da yatırım yapabileceğin tutar ve yanında aylık yatırım grafiği. */
 function ust(c) {
   const ay = '<div class="mrow">'
     + '<button class="ib" data-act="ay" data-n="-1" aria-label="Önceki ay">'+IK.sol+'</button>'
@@ -646,12 +648,16 @@ function ust(c) {
     return '<div class="wrap">'+ay+'<dl class="trio duo"><div><dt>'+ustIkon("gider")+'Toplam gider</dt><dd>'+tl(c.toplamGider)+'</dd></div><div><dt>'+ustIkon("bekle")+'Kalan ödeme</dt><dd>'+tl(c.kalanOdeme)+'</dd></div></dl>'
       + (eg ? '<div class="tserit"><div class="tl"><span>Geçen aya göre</span>'+eg.pill+'</div>'+eg.grafik(200)+'</div>' : "")+'</div>';
   }
-  let lab, val, cls = "", ik = "yat", eg = null;
+  let lab, val, cls = "", ik = "yat", eg = null, alt = "Geçen aya göre";
   if (V.tab === "gelir") { lab = "Toplam gelir"; val = tl(c.toplamGelir); ik = "gelir"; eg = egilim(c.k, "toplamGelir"); }
-  else if (c.yapabilir >= 0) { lab = "Toplam yatırıma kalan"; val = tl(c.yapabilir); }
-  else { lab = "Bu ay açık veriyorsun"; val = tl(-c.yapabilir); cls = " neg"; }
+  else {
+    /* Yatırım: grafik her ay ne kadar yatırıldığını gösterir ("Toplam yatırdığım": düzenli yatırım giderleri + eklenen yatırımlar) */
+    eg = egilim(c.k, "yatirimaGiden"); alt = "Aylık yatırdığım";
+    if (c.yapabilir >= 0) { lab = "Toplam yatırıma kalan"; val = tl(c.yapabilir); }
+    else { lab = "Bu ay açık veriyorsun"; val = tl(-c.yapabilir); cls = " neg"; }
+  }
   return '<div class="wrap">'+ay+'<div class="fig'+cls+(eg ? " tr" : "")+'">'+ustIkon(ik)+'<div class="ht"><span>'+lab+'</span><strong>'+val+'</strong></div>'
-    + (eg ? '<div class="trend">'+eg.pill+eg.grafik(112)+'<small>Geçen aya göre</small></div>' : "")+'</div></div>';
+    + (eg ? '<div class="trend">'+eg.pill+eg.grafik(112)+'<small>'+alt+'</small></div>' : "")+'</div></div>';
 }
 /* "Geçen aya göre": bu ay ile önceki 5 ayın toplamı (veri olan ilk aydan başlar) ve geçen aya göre değişim.
    Geçen ay hiç kayıt yoksa gösterilmez (yeni başlayan kullanıcıda boş grafik çıkmasın). */
@@ -1043,7 +1049,7 @@ function sheetKapa() {
     g.removeAttribute("id"); g.querySelectorAll("[id]").forEach(e => e.removeAttribute("id"));
     g.classList.add("cik"); g.inert = true; g.setAttribute("aria-hidden", "true");
     document.body.appendChild(g); g.querySelector(".pn").scrollTop = s.scrollTop;
-    const sil = () => g.remove(); g.querySelector(".pn").addEventListener("animationend", sil); setTimeout(sil, 600);
+    const sil = () => g.remove(); g.querySelector(".pn").addEventListener("animationend", sil); setTimeout(sil, 300 * (parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--hiz")) || 1) + 300);
   }
   w.hidden = true; cekmeSifirla(); if (!K) document.body.classList.remove("lock"); s.innerHTML = ""; silOnay = "";
 }
