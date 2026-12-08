@@ -88,9 +88,11 @@ h3{font:700 19px/1.2 var(--fd);margin:0}
 .ib.yok{visibility:hidden}
 .mname{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;min-height:52px}   /* "Bu aya dön" çıkınca bölme büyümesin: yeri hep ayrılı */
 .mname b{font:700 20px/1.1 var(--fd)}
-/* Kaydırınca büyük bölme gider, yerine en üstte ince şerit gelir */
-#serit{position:fixed;top:0;left:0;right:0;z-index:4;background:var(--g);color:#fff;padding:calc(env(safe-area-inset-top) + 4px) max(4vw,16px) 6px;box-shadow:0 2px 14px rgba(0,0,0,.16);transform:translateY(-100%);visibility:hidden;transition:transform .2s ease,visibility 0s .2s}
-#serit.on{transform:none;visibility:visible;transition:transform .2s ease}
+/* Kaydırınca büyük bölme gider, yerine en üstte ince şerit gelir: şeffaftan kendi rengine koyulaşarak, birkaç piksel aşağı süzülür;
+   geri dönünce aynı yumuşaklıkla solar. Süre geçiş hızına (--hiz) bağlı. */
+#serit{position:fixed;top:0;left:0;right:0;z-index:4;background:var(--g);color:#fff;padding:calc(env(safe-area-inset-top) + 4px) max(4vw,16px) 6px;box-shadow:0 2px 14px rgba(0,0,0,.16);opacity:0;transform:translateY(-8px);visibility:hidden;
+  transition:opacity calc(.3s * var(--hiz)) ease-in,transform calc(.3s * var(--hiz)) ease-in,visibility 0s calc(.3s * var(--hiz))}
+#serit.on{opacity:1;transform:none;visibility:visible;transition:opacity calc(.3s * var(--hiz)) ease-out,transform calc(.3s * var(--hiz)) cubic-bezier(.2,.8,.2,1)}
 .snm{display:flex;align-items:center;justify-content:center;min-height:36px;text-align:center}   /* 36px: şeridin kalınlığı oklar varkenki gibi kalsın */
 .snm b{font:700 16px/1.25 var(--fd)}
 @media (prefers-reduced-motion:reduce){#serit,#serit.on{transition:none}}
@@ -444,7 +446,7 @@ const katIkon = k =>'<svg viewBox="0 0 24 24" width="19" height="19" fill="none"
 
 /* Kayıtlar yalnızca bu cihazda tutulur. Şifre ayrı bir anahtarda durur ve yedeğe girmez. */
 const ANAHTAR = "butcem-veri", K_YEDEK = "butcem-son-yedek", K_YEDEKSIZ = "butcem-yedeksiz", K_GORUNUM = "butcem-gorunum", K_SIFRE = "butcem-sifre";
-const SURUM = "8 Aralık 2026 (41)";   /* her değişiklikte güncelle: telefondaki kopyanın güncel olup olmadığı Ayarlar › Hakkında'da görünür */
+const SURUM = "8 Aralık 2026 (42)";   /* her değişiklikte güncelle: telefondaki kopyanın güncel olup olmadığı Ayarlar › Hakkında'da görünür */
 const oku = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
 const koy = (k, v) => { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} };
 
