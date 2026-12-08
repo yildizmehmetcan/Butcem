@@ -88,15 +88,12 @@ h3{font:700 19px/1.2 var(--fd);margin:0}
 .ib.yok{visibility:hidden}
 .mname{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;min-height:52px}   /* "Bu aya dön" çıkınca bölme büyümesin: yeri hep ayrılı */
 .mname b{font:700 20px/1.1 var(--fd)}
-/* Kaydırınca büyük bölme gider, yerine en üstte ince şerit gelir: şeffaftan kendi rengine koyulaşarak, birkaç piksel aşağı süzülür;
-   geri dönünce aynı yumuşaklıkla solar. Süre geçiş hızına (--hiz) bağlı. */
-#serit{position:fixed;top:0;left:0;right:0;z-index:4;background:var(--g);color:#fff;padding:calc(env(safe-area-inset-top) + 4px) max(4vw,16px) 6px;box-shadow:0 2px 14px rgba(0,0,0,.16);opacity:0;transform:translateY(-8px);visibility:hidden;
-  transition:opacity calc(.3s * var(--hiz)) ease-in,transform calc(.3s * var(--hiz)) ease-in,visibility 0s calc(.3s * var(--hiz))}
-/* Gelişi gidişinden iki kat uzun (≈0,9 sn); koyulaşma geç başlar: sürenin yarısında hâlâ büyük ölçüde şeffaf, rengini daha çok sonda alır */
-#serit.on{opacity:1;transform:none;visibility:visible;transition:opacity calc(.6s * var(--hiz)) cubic-bezier(.32,0,.67,0),transform calc(.6s * var(--hiz)) cubic-bezier(.2,.8,.2,1)}
+/* Kaydırınca büyük bölme gider, yerine en üstte ince şerit gelir. Süreye değil parmağa bağlı: büyük bölme ekrandan çıkarken
+   şerit aynı ölçüde şeffaftan rengine koyulaşır ve birkaç piksel aşağı süzülür, geri inerken aynı yoldan solar (opaklığı seritAyarla verir). */
+#serit{position:fixed;top:0;left:0;right:0;z-index:4;background:var(--g);color:#fff;padding:calc(env(safe-area-inset-top) + 4px) max(4vw,16px) 6px;box-shadow:0 2px 14px rgba(0,0,0,.16);opacity:0;transform:translateY(-8px);visibility:hidden}
+#serit.on{visibility:visible}
 .snm{display:flex;align-items:center;justify-content:center;min-height:36px;text-align:center}   /* 36px: şeridin kalınlığı oklar varkenki gibi kalsın */
 .snm b{font:700 16px/1.25 var(--fd)}
-@media (prefers-reduced-motion:reduce){#serit,#serit.on{transition:none}}
 /* Ay adı düğmesi: basınca hafifçe küçülür, bırakınca yaylanarak yumuşakça eski hâline döner */
 .mbtn{display:inline-flex;align-items:center;gap:4px;border:0;background:none;color:inherit;font:inherit;padding:4px 8px 4px 12px;margin:-4px 0;border-radius:14px;transition:transform .35s cubic-bezier(.34,1.56,.64,1),background-color .25s}
 .mbtn svg{width:16px;height:16px;opacity:.75;flex:none}
@@ -447,7 +444,7 @@ const katIkon = k =>'<svg viewBox="0 0 24 24" width="19" height="19" fill="none"
 
 /* Kayıtlar yalnızca bu cihazda tutulur. Şifre ayrı bir anahtarda durur ve yedeğe girmez. */
 const ANAHTAR = "butcem-veri", K_YEDEK = "butcem-son-yedek", K_YEDEKSIZ = "butcem-yedeksiz", K_GORUNUM = "butcem-gorunum", K_SIFRE = "butcem-sifre";
-const SURUM = "8 Aralık 2026 (43)";   /* her değişiklikte güncelle: telefondaki kopyanın güncel olup olmadığı Ayarlar › Hakkında'da görünür */
+const SURUM = "8 Aralık 2026 (44)";   /* her değişiklikte güncelle: telefondaki kopyanın güncel olup olmadığı Ayarlar › Hakkında'da görünür */
 const oku = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
 const koy = (k, v) => { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} };
 
@@ -1429,9 +1426,16 @@ const kaydirGerek = () => {
 /* Sığan sayfada sağdaki kaydırma çizgisi de gizlenir; yoksa sayfa kayabilir sanılıyor. Kaydırma gerekiyorsa true döner. */
 const cizgiAyarla = () => { const k = kaydirGerek(); document.documentElement.classList.toggle("sigar", !k); return k; };
 window.addEventListener("resize", cizgiAyarla);
-/* Büyük bölme ekrandan çıkınca ince şerit yukarıdan iner, bölme geri görünür olunca kalkar. */
+/* İnce şerit parmakla birlikte gelir: büyük bölmenin alt kenarı şeridin SERIT_ARALIK px altından şeridin altına gelene kadar
+   şerit şeffaftan rengine koyulaşır (geç koyulaşsın diye ilerlemenin karesiyle), geri inerken aynı yoldan solar.
+   Kısa üst bölmede (Ayarlar) aralık bölmenin boyuyla sınırlı: en üstteyken şerit hiç görünmez. */
+const SERIT_ARALIK = 120;
 const seritAyarla = () => {
-  const s = $("#serit"), on = durum === "hazir" && !!S && !!s.firstChild && $("#top").getBoundingClientRect().bottom < s.offsetHeight;
+  const s = $("#serit"), h = s.offsetHeight, ust = $("#top").getBoundingClientRect(), R = Math.min(SERIT_ARALIK, ust.height - h);
+  const p = !(durum === "hazir" && S && s.firstChild) ? 0 : R > 0 ? Math.min(1, Math.max(0, (h + R - ust.bottom) / R)) : ust.bottom < h ? 1 : 0;
+  const on = p > 0;
+  s.style.opacity = on ? String(+(p * p).toFixed(3)) : "";
+  s.style.transform = !on ? "" : p >= 1 ? "none" : "translateY(" + (-(1 - p) * 8).toFixed(1) + "px)";
   if (s.classList.contains("on") === on) return;
   s.classList.toggle("on", on); s.inert = !on; s.setAttribute("aria-hidden", on ? "false" : "true");
 };
