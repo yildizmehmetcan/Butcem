@@ -444,7 +444,7 @@ const katIkon = k =>'<svg viewBox="0 0 24 24" width="19" height="19" fill="none"
 
 /* Kayıtlar yalnızca bu cihazda tutulur. Şifre ayrı bir anahtarda durur ve yedeğe girmez. */
 const ANAHTAR = "butcem-veri", K_YEDEK = "butcem-son-yedek", K_YEDEKSIZ = "butcem-yedeksiz", K_GORUNUM = "butcem-gorunum", K_SIFRE = "butcem-sifre";
-const SURUM = "8 Aralık 2026 (44)";   /* her değişiklikte güncelle: telefondaki kopyanın güncel olup olmadığı Ayarlar › Hakkında'da görünür */
+const SURUM = "8 Aralık 2026 (45)";   /* her değişiklikte güncelle: telefondaki kopyanın güncel olup olmadığı Ayarlar › Hakkında'da görünür */
 const oku = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
 const koy = (k, v) => { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} };
 
@@ -1478,22 +1478,31 @@ $("#sheet").addEventListener("touchend", cekBirak); $("#sheet").addEventListener
 let kay = null;
 $("#top").addEventListener("touchstart", e => { kay = e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null; }, { passive: true });
 $("#top").addEventListener("touchend", e => {
-  const k = kay; kay = null; if (!k) return;
+  const k = kay; kay = null; if (!k || kenarda(k.x)) return;   /* kenardan başlayan kaydırmayı 3) yapar; ay iki kez değişmesin */
   const t = e.changedTouches[0], dx = t.clientX - k.x, dy = t.clientY - k.y;
   if (durum !== "hazir" || !S || K || V.tab === "ayarlar" || Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
   ayGit(dx < 0 ? 1 : -1);
 }, { passive: true });
-/* 3) Ayarlar'ın alt sayfalarında ekranın sol kenarından sağa kaydırınca geri dönülür (iPhone'daki gibi). */
+/* 3) Ekranın kenarından kaydırma (iPhone'daki gibi). Ayarlar'ın alt sayfalarında sol kenardan sağa: geri döner.
+   Ay sekmelerinde (Gelir, Giderler, Özet, Yatırım) sayfanın neresinde olunursa olsun sol kenardan sağa: önceki ay,
+   sağ kenardan sola: sonraki ay; sayfa olduğu yerde kalır. Android'in kendi kenar "geri" hareketine dokunulmaz. */
+const KENAR = 30, kenarda = x => x < KENAR || x > window.innerWidth - KENAR;
 let kenar = null;
 document.addEventListener("touchstart", e => {
-  const t = e.touches[0];
-  kenar = e.touches.length === 1 && t.clientX < 30 && V.tab === "ayarlar" && V.ayarSayfa && !K && $("#sheetWrap").hidden ? { x: t.clientX, y: t.clientY } : null;
+  const t = e.touches[0], sol = t.clientX < KENAR, sag = t.clientX > window.innerWidth - KENAR;
+  const serbest = e.touches.length === 1 && durum === "hazir" && !!S && !K && $("#sheetWrap").hidden;
+  const yon = !serbest ? null : V.tab === "ayarlar" ? (sol && V.ayarSayfa ? "geri" : null) : sol ? "once" : sag ? "sonra" : null;
+  kenar = yon ? { x: t.clientX, y: t.clientY, yon } : null;
 }, { passive: true });
 document.addEventListener("touchend", e => {
   const k = kenar; kenar = null; if (!k) return;
   const t = e.changedTouches[0], dx = t.clientX - k.x, dy = t.clientY - k.y;
-  if (dx > 70 && dx > Math.abs(dy) * 1.5) { V.ayarSayfa = null; gecis = "ust"; ciz(); window.scrollTo(0, 0); }
+  if (Math.abs(dx) < 70 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+  if (k.yon === "geri" && dx > 0) { V.ayarSayfa = null; gecis = "ust"; ciz(); window.scrollTo(0, 0); }
+  else if (k.yon === "once" && dx > 0) ayGit(-1);
+  else if (k.yon === "sonra" && dx < 0) ayGit(1);
 }, { passive: true });
+document.addEventListener("touchcancel", () => { kenar = kay = null; }, { passive: true });
 /* "Diğer aylardaki …" kartı kapanınca sayfa ekrana sığarsa en üste dönsün. */
 document.addEventListener("toggle", () => { if (!cizgiAyarla() && window.scrollY) window.scrollTo(0, 0); }, true);
 $("#dosya").addEventListener("change", e => { const f = e.target.files && e.target.files[0]; if (f) dosyaOku(f); });
